@@ -13,6 +13,7 @@ class Matchs
         return Database::pdo()->query($sql)->fetchAll();
     }
 
+    // pour la reinitialisation de la list des match
     public static function reinitialiserMatchs(): void
     {
         $pdo = Database::pdo();
@@ -93,32 +94,36 @@ class Matchs
     // pour la simulation d'un match
     public static function matchSimul(int $idDomicile, int $idExterieur): array
     {
-        if ($idDomicile === $idExterieur){
-            throw new InvalidArgumentException('choisir deux equipes differente');
+        if ($idDomicile === $idExterieur) {
+            throw new InvalidArgumentException('Choisir deux équipes différentes.');
         }
-
-        $scoreDomicile = random_int(0, 9);
-        $scoreExterieur = random_int(0,9);
-        $maintenant = date('Y-m-d H:i:s');
-
-        $sql = 'INSERT INTO matchs 
-        (date_prevue, date_match, score_dom, score_ext, status, id_equipe, id_equipe_1)
-        VALUES (?,?,?,?,?,?,?)';
-
-        $stmt = Database::pdo()->prepare($sql);
-        $stmt->execute([
-            $maintenant,
-            $maintenant,
-            $scoreDomicile,
-            $scoreExterieur,
-            'termine',
-            $idDomicile,
-            $idExterieur,
-        ]);
-
+    
+        $scoreDom = random_int(0, 9);
+        $scoreExt = random_int(0, 9);
+    
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+    
+        try {
+            $stmt = $pdo->prepare(
+                "INSERT INTO matchs (date_prevue, date_match, score_dom, score_ext, status, id_equipe, id_equipe_1)
+                 VALUES (NOW(), NOW(), ?, ?, 'termine', ?, ?)"
+            );
+            $stmt->execute([$scoreDom, $scoreExt, $idDomicile, $idExterieur]);
+    
+            $blesses = Blessure::genBlessure($pdo, $idDomicile);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    
         return [
-            'score_dom' => $scoreDomicile,
-            'score_ext' => $scoreExterieur,
+            'score_dom' => $scoreDom,
+            'score_ext' => $scoreExt,
+            'blesses' => $blesses,
         ];
     }
 

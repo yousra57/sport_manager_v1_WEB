@@ -94,6 +94,18 @@
                 </strong>
                 <span class="match-result-team"><?= e($matchSimulature['equipe_exterieure']) ?></span>
             </div>
+            <div class="match-injuries" aria-live="polite">
+                <strong>Blessés de l'équipe à domicile :</strong>
+                <?php if ($matchSimulature['blesses'] === []): ?>
+                    <p>Aucun joueur blessé pendant ce match.</p>
+                <?php else: ?>
+                    <ul>
+                        <?php foreach ($matchSimulature['blesses'] as $joueur): ?>
+                            <li><?= e($joueur['prenom'] . ' ' . $joueur['nom']) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
     </section>
     <section class="match-panel">
