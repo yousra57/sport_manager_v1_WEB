@@ -69,7 +69,7 @@
     <section class="dashboard-resume">
         <section class="dashboard-equipes">
             <div class="dashboard-equipes-header">
-                <i class="fa-solid fa-chevron-right"></i>   
+                <i class="fa-solid fa-chevron-right"></i>
                 <h2>
                     <a class="dashboard-title-link" href="<?= url('equipes') ?>">mes equipes</a>
                 </h2>
@@ -85,8 +85,29 @@
             </article>
             <?php endforeach ?>
         </section>
-        <!-- une autre section avec le titre historique des match,
-             une list des matche jouer avec just les nom des deux equipe A vs B et un mesage gange ou perdu -->
-        <!-- une autre section avec la liste des derniers joueurs blesses, le nom le prenom le post lequipe et la date de blesseur-->
+        <section class="dashboard-equipes">
+            <div class="dashboard-equipes-header">
+                <i class="fa-solid fa-chevron-right"></i>
+                <h2>
+                    <a class="dashboard-title-link" href="<?= url('joueurs') ?>">Derniers joueurs blessés</a>
+                </h2>
+            </div>
+            <?php if ($derniersJoueursBlesses === []): ?>
+                <p>Aucun joueur actuellement blessé.</p>
+            <?php else: ?>
+                <?php foreach ($derniersJoueursBlesses as $joueur): ?>
+                    <article class="dashboard-equipe">
+                        <i class="fa-solid fa-kit-medical"></i>
+                        <div class="dashboard-equipe-content">
+                            <p class="dashboard-equipe-title"><?= e($joueur['prenom'] . ' ' . $joueur['nom']) ?></p>
+                            <p class="dashboard-equipe-valeu">
+                                <?= e($joueur['poste_nom']) ?> · <?= e($joueur['equipe_nom'] ?? 'Sans équipe') ?>
+                            </p>
+                            <p class="dashboard-equipe-valeu"><?= e(date('d/m/Y H:i', strtotime($joueur['date_debut']))) ?></p>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </section>
     </section>
 </section>

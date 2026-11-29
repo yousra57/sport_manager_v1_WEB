@@ -8,6 +8,7 @@ class HomeController{
             'dernieresEquipes' => Equipe::latestEquipe(),
             'nombreJoueurs' => Joueur::countPlayers(),
             'nombreBlesses' => Joueur::countInjured(),
+            'derniersJoueursBlesses' => Joueur::latestInjured(),
             'nombreMatchs' => Matchs::countMatch(),
         ]);
     }

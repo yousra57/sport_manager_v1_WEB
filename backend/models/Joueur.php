@@ -47,6 +47,25 @@ class Joueur
         return(int) Database::pdo()->query($sql)->fetchColumn();
     }
 
+    // Récupère les cinq blessures actives les plus récentes
+    public static function latestInjured(int $limit = 5): array
+    {
+        $sql = "SELECT j.id_joueur, j.prenom, j.nom,
+                       p.nom_post AS poste_nom,
+                       e.nom_equipe AS equipe_nom,
+                       b.date_debut
+                FROM blessure b
+                JOIN joueur j ON j.id_joueur = b.id_joueur
+                JOIN poste p ON p.id_post = j.id_post
+                LEFT JOIN affectation a ON a.id_joueur = j.id_joueur AND a.date_fin IS NULL
+                LEFT JOIN equipe e ON e.id_equipe = a.id_equipe
+                WHERE b.date_fin IS NULL
+                ORDER BY b.date_debut DESC, b.id_blessure DESC
+                LIMIT 5";
+
+        return Database::pdo()->query($sql)->fetchAll();
+    }
+
     //compte tous les joueur
     public static function countPlayers(): int{
         $sql = 'SELECT COUNT(*) FROM joueur';

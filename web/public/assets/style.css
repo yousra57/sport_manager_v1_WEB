@@ -538,6 +538,22 @@ form .auth-link{
 }
 
 
+.dashboard-resume{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+}
+
+.dashboard-resume > .dashboard-equipes:nth-child(2) > .dashboard-equipe{
+    border-color: #f1dddd;
+    background: #fffafa;
+}
+
+.dashboard-resume > .dashboard-equipes:nth-child(2) > .dashboard-equipe .fa-solid{
+    color: #a83232;
+}
+
 .dashboard-equipes{
     display: flex;
     flex-direction: column;
@@ -547,7 +563,7 @@ form .auth-link{
 .dashboard-equipes-header h2{
     margin: 0;
     margin-bottom: 2px;
-    font-weight: 800;
+    font-weight: 600;
 }
 
 .dashboard-title-link{
@@ -597,12 +613,12 @@ form .auth-link{
 
 .dashboard-equipe-title{
     font-weight: 700;
-    font-size: 1.13rem;
+    font-size: 0.97rem;
     color: #14251d;
 }
 
 .dashboard-equipe-valeu{
-    font-size: .99rem;
+    font-size: .95rem;
     color: #65736b;
 }
 
@@ -883,6 +899,7 @@ a.match-back-button {text-decoration: none;}
 .match-badge, .match-row time{ justify-self: center; }
 
 @media (max-width: 600px) {
+    .dashboard-resume { grid-template-columns: 1fr; }
     table { display: block; overflow-x: auto; white-space: nowrap; }
     .infos { grid-template-columns: 1fr; gap: 0; }
     .infos dd { margin-bottom: 10px; }
