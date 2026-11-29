@@ -25,7 +25,12 @@ class MatchController
     public function index(): void
     {
         $matchSimulature = null;
-        $listDesEquipe = Equipe::all();
+
+        //on recupere tt la list des equipe mais on chosir que les equipe avec 7 joueurs ou plus
+        $listDesEquipe = array_values(array_filter(
+            Equipe::all(),
+            static fn(array $equipe): bool => (int) ($equipe['nb_joueurs'] ?? 0) >= 7
+        ));
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $idDomicile = (int) ($_POST['equipe_domicile'] ?? 0);
