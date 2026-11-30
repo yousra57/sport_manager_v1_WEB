@@ -100,10 +100,12 @@
                         <i class="fa-solid fa-kit-medical"></i>
                         <div class="dashboard-equipe-content">
                             <p class="dashboard-equipe-title"><?= e($joueur['prenom'] . ' ' . $joueur['nom']) ?></p>
-                            <p class="dashboard-equipe-valeu">
-                                <?= e($joueur['poste_nom']) ?> · <?= e($joueur['equipe_nom'] ?? 'Sans équipe') ?>
-                            </p>
-                            <p class="dashboard-equipe-valeu"><?= e(date('d/m/Y H:i', strtotime($joueur['date_debut']))) ?></p>
+                            <div class="dashboard-equipe-valeu-holder">
+                                <p class="dashboard-equipe-valeu">
+                                    <?= e($joueur['poste_nom']) ?> · <?= e($joueur['equipe_nom'] ?? 'Sans équipe') ?>
+                                </p>
+                                <p class="dashboard-equipe-valeu"><?= e(date('d/m/Y H:i', strtotime($joueur['date_debut']))) ?></p>
+                            </div>
                         </div>
                     </article>
                 <?php endforeach; ?>

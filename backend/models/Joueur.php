@@ -61,7 +61,7 @@ class Joueur
                 LEFT JOIN equipe e ON e.id_equipe = a.id_equipe
                 WHERE b.date_fin IS NULL
                 ORDER BY b.date_debut DESC, b.id_blessure DESC
-                LIMIT 5";
+                LIMIT 3";
 
         return Database::pdo()->query($sql)->fetchAll();
     }

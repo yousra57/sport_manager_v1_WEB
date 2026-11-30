@@ -622,6 +622,12 @@ form .auth-link{
     color: #65736b;
 }
 
+.dashboard-equipe-valeu-holder{
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
 .dashboard-equipe .fa-arrow-up-right-from-square{
     position: absolute;
     top: 25px;
@@ -715,6 +721,7 @@ form .auth-link{
     text-decoration: none;
 }
 .profil-action-link.suppression button{ color: #c25d4c; border-color: #f1b7b3; }
+.profil-action-link button.profil-bouton:not(:disabled){ cursor: pointer; }
 
 /* -------------------- page matchs --------------------------- */
 .match-stats{

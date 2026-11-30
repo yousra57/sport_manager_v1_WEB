@@ -41,7 +41,7 @@ class Equipe
             ) AS nb_joueurs
             FROM equipe e 
             ORDER BY e.date_creation DESC, e.id_equipe DESC 
-            LIMIT 6';
+            LIMIT 3';
         return Database::pdo()->query($sql)->fetchAll();
     }    
 }
