@@ -23,6 +23,10 @@ function reponseJson(int $code, array $donnees): void
     exit;
 }
 
+
+require __DIR__ . '/../coach.php';
+
+
 // Gestion des requêtes OPTIONS
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
