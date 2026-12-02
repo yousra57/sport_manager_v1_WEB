@@ -132,3 +132,24 @@ Pour vérifier le code et les parcours avec une API simulée, depuis mobile :
 En cas d'erreur, la réponse contient success=false et message.
 Un identifiant inexistant renvoie 404, une méthode interdite 405,
 et une erreur serveur 500.
+
+## API coach (à activer)
+
+1. Retirer les délimiteurs `/*` et `*/` du bloc ajouté dans `API/public/index.php`, puis de `API/coach.php`, `backend/models/AuthCoach.php` et `backend/database/mot_de_passe_coach.php`. L’API coach utilise aussi l’extension PHP `mbstring`.
+2. Retirer les mêmes délimiteurs de `backend/database/auth_coach.sql` et importer ce fichier dans la base MariaDB utilisée par l’application. La migration réutilise les comptes et équipes existants.
+3. Depuis la racine du projet, lancer `php backend/database/mot_de_passe_coach.php creer martin "Martin Dupont"` pour créer un compte ou `php backend/database/mot_de_passe_coach.php reinitialiser coach` pour attribuer un mot de passe au compte de démonstration. La commande affiche le mot de passe généré une fois. Une réinitialisation révoque les sessions du compte.
+
+| Méthode et route | Détail |
+| --- | --- |
+| `POST /api/coach/connexion` | Envoie les champs JSON `identifiant` et `mot_de_passe`. Récupère `data.jeton` dans la réponse. |
+| `GET /api/coach/moi` | Renvoie le profil connecté. |
+| `POST /api/coach/deconnexion` | Révoque le jeton courant et renvoie 204. |
+| `GET /api/coach/equipes` | Liste les équipes du coach connecté. |
+| `POST /api/coach/equipes` | Crée une équipe et l’attribue au coach connecté. |
+| `GET /api/coach/equipes/{id}` | Renvoie les détails d’une équipe du coach et ses joueurs. |
+| `PATCH /api/coach/equipes/{id}` | Modifie les champs fournis d’une équipe du coach. |
+| `DELETE /api/coach/equipes/{id}` | Supprime une équipe du coach. Une équipe liée à des affectations ou à des matchs renvoie 409. |
+
+Après la connexion, ajouter l’en-tête `Authorization: Bearer <jeton>` dans les requêtes coach. Le jeton expire après huit heures. Utiliser HTTPS hors développement local. Avec un proxy inverse, transmettre à PHP l’adresse client vérifiée par le proxy pour que la limite de connexion soit appliquée par IP client.
+
+Pour créer une équipe, envoyer `nom_equipe` et `date_creation` au format `AAAA-MM-JJ`. Pour la création et la modification, les champs `couleur` et `couleur_secondaire` acceptent `#RRGGBB` ou `null`. Un accès à une équipe d’un autre coach renvoie 404. Les routes de consultation historiques restent publiques et les écrans web et Flutter n’appellent pas encore les routes coach.
