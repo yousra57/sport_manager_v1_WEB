@@ -25,7 +25,7 @@ $menu = [
 <?php if (!in_array($courante, ['connexion', 'inscription'], true)): ?>
 <header class="site-header">
     <div class="wrap">
-        <a class="logo" href="<?= url('home') ?>">Sport Manager</a>
+        <a class="logo" href="<?= url('home') ?>">Sp<i class="fa-solid fa-futbol"></i>rt<span>Manager<span></a>
         <nav>
             <?php foreach ($menu as $page => [$libelle, $pages]): ?>
                 <a href="<?= url($page) ?>" class="<?= in_array($courante, $pages, true) ? 'actif' : '' ?>"><?= e($libelle) ?></a>

@@ -1,6 +1,6 @@
 <section class="sport-auth">
     <aside class="sport-auth-visual">
-        <div class="sport-auth-brand"><i class="fa-solid fa-futbol" aria-hidden="true"></i>Sport Manager</div>
+        <div class="sport-auth-brand">Sp<i class="fa-solid fa-futbol"></i>rt<span>Manager<span></div>
         <p class="sport-auth-tagline">Toute votre équipe, <span>un seul espace.</span></p>
         <div class="sport-auth-collage" aria-hidden="true">
             <img src="/assets/images/fifa-saido.jpg" alt="">

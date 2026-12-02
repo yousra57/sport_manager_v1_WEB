@@ -91,7 +91,7 @@ figcaption { font-size: .85rem; color: var(--discret); margin-top: 6px; }
 .sport-auth { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; margin: -28px 0 -60px; color: #f5f7f6; background: #1e2220; }
 .sport-auth-visual { display: flex; flex-direction: column; align-items: center; padding: 38px 36px; overflow: hidden; background: #101714; border-right: 1px solid #39423d; }
 .sport-auth-brand { align-self: flex-start; color: #eff8f1; font-size: 24px; font-weight: 750; letter-spacing: -.04em; }
-.sport-auth-brand i { margin-right: 8px; color: #48a96a; }
+.sport-auth-brand i { color: #48a96a; }
 .sport-auth-tagline { max-width: 430px; margin: 22px 0 20px; text-align: center; font-size: clamp(24px, 3vw, 34px); line-height: 1.45; font-weight: 400; }
 .sport-auth-tagline span { color: #70c68b; }
 .sport-auth-collage { position: relative; width: min(390px, 85%); height: 300px; margin: auto; }
