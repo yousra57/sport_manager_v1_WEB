@@ -1,6 +1,6 @@
 <?php
 // Variables disponibles : $titre, $contenu
-$courante = $_GET['p'] ?? 'public';
+$courante = $_GET['p'] ?? 'connexion';
 $menu = [
     'home' => ['Accueil', ['home']],
     'match' => ['Match', ['match', 'listMatch']],
@@ -22,7 +22,7 @@ $menu = [
 </head>
 <body>
 
-<?php if (!in_array($courante, ['connexion', 'inscription', 'public'], true)): ?>
+<?php if (!in_array($courante, ['connexion', 'inscription'], true)): ?>
 <header class="site-header">
     <div class="wrap">
         <a class="logo" href="<?= url('home') ?>">Sport Manager</a>
@@ -31,7 +31,7 @@ $menu = [
                 <a href="<?= url($page) ?>" class="<?= in_array($courante, $pages, true) ? 'actif' : '' ?>"><?= e($libelle) ?></a>
             <?php endforeach; ?>
             <div class="bouton-deconnexion">
-                <a href="<?= url('public') ?>">Déconnexion</a>
+                <a href="<?= url('connexion') ?>">Déconnexion</a>
             </div>
         </nav>
     </div>

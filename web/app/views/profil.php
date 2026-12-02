@@ -56,7 +56,7 @@
                 <h3>Déconnexion</h3>
                 <p>Fermer votre session sur cet appareil.</p>
             </div>
-            <a href="<?= url('public') ?>" class="profil-bouton">Se déconnecter</a>
+            <a href="<?= url('connexion') ?>" class="profil-bouton">Se déconnecter</a>
         </div>
         <div class="profil-action-link update">
             <div>

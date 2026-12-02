@@ -3,12 +3,15 @@
 
 require __DIR__ . '/../app/bootstrap.php';
 
-$page = $_GET['p'] ?? 'public';
+$page = $_GET['p'] ?? 'connexion';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: null;
 
 switch ($page) {
-    case 'public':
-        render('public', ['titre' => 'Accueil']);
+    case 'connexion':
+        render('auth/connexion', ['titre' => 'connexion']);
+        break;
+    case 'inscription':
+        render('auth/inscription', ['titre' => 'inscription']);
         break;
     case 'home':
         (new HomeController())->index();
@@ -33,12 +36,6 @@ switch ($page) {
         break;
     case 'joueur':
         (new JoueurController())->show($id);
-        break;
-    case 'inscription':
-        render('auth/inscription', ['titre' => 'inscription']);
-        break;
-    case 'connexion':
-        render('auth/connexion', ['titre' => 'connexion']);
         break;
     default:
         notFound();
