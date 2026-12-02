@@ -1,6 +1,8 @@
 <?php
-/*
+
 declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/StockageAuthCoach.php';
 
 final class AuthCoach
 {
@@ -9,23 +11,23 @@ final class AuthCoach
 
     public static function compterTentative(string $adresse): bool
     {
-        $pdo = Database::pdo();
         $fenetre = intdiv(time(), 900);
         $source = hash('sha256', $adresse);
-        $requete = $pdo->prepare(
-            'INSERT INTO coach_connexion_limite (source_hash, fenetre, tentatives) VALUES (?, ?, 0)
-             ON DUPLICATE KEY UPDATE source_hash = source_hash'
-        );
-        $requete->execute([$source, $fenetre]);
 
-        $requete = $pdo->prepare(
-            'UPDATE coach_connexion_limite
-             SET tentatives = CASE WHEN fenetre = ? THEN tentatives + 1 ELSE 1 END, fenetre = ?
-             WHERE source_hash = ? AND (fenetre < ? OR (fenetre = ? AND tentatives < 20))'
-        );
-        $requete->execute([$fenetre, $fenetre, $source, $fenetre, $fenetre]);
+        return StockageAuthCoach::modifier(static function (array &$etat) use ($fenetre, $source): bool {
+            if ($etat['fenetre'] === null || $etat['fenetre'] < $fenetre) {
+                $etat['fenetre'] = $fenetre;
+                $etat['tentatives'] = [];
+            }
 
-        return $requete->rowCount() === 1;
+            $tentatives = $etat['tentatives'][$source] ?? 0;
+            if ($tentatives >= 20) {
+                return false;
+            }
+
+            $etat['tentatives'][$source] = $tentatives + 1;
+            return true;
+        });
     }
 
     public static function connecter(string $identifiant, string $motDePasse): ?array
@@ -60,12 +62,6 @@ final class AuthCoach
                 $requete = $pdo->prepare('UPDATE coach SET mot_de_passe_hash = ? WHERE id_coach = ?');
                 $requete->execute([$nouveauHash, $coach['id_coach']]);
             }
-            $requete = $pdo->prepare('DELETE FROM coach_session WHERE id_coach = ? AND expire_a <= ?');
-            $requete->execute([$coach['id_coach'], time()]);
-            $requete = $pdo->prepare(
-                'INSERT INTO coach_session (jeton_hash, id_coach, expire_a) VALUES (?, ?, ?)'
-            );
-            $requete->execute([hash('sha256', $jeton), $coach['id_coach'], $expiration]);
             $pdo->commit();
         } catch (Throwable $erreur) {
             if ($pdo->inTransaction()) {
@@ -73,6 +69,22 @@ final class AuthCoach
             }
             throw $erreur;
         }
+
+        $jetonHash = hash('sha256', $jeton);
+        $session = [
+            'id_coach' => $coach['id_coach'],
+            'expire_a' => $expiration,
+            // Un changement de hash invalide les sessions liées à l’ancien mot de passe.
+            'empreinte_mot_de_passe' => hash('sha256', $nouveauHash),
+        ];
+        StockageAuthCoach::modifier(static function (array &$etat) use ($jetonHash, $session): void {
+            $maintenant = time();
+            $etat['sessions'] = array_filter(
+                $etat['sessions'],
+                static fn (array $session): bool => $session['expire_a'] > $maintenant
+            );
+            $etat['sessions'][$jetonHash] = $session;
+        });
 
         unset($coach['mot_de_passe_hash']);
         return [
@@ -85,20 +97,30 @@ final class AuthCoach
 
     public static function parJeton(string $jeton): ?array
     {
-        $requete = Database::pdo()->prepare(
-            'SELECT c.id_coach, c.identifiant, c.nom
-             FROM coach_session s JOIN coach c ON c.id_coach = s.id_coach
-             WHERE s.jeton_hash = ? AND s.expire_a > ?'
-        );
-        $requete->execute([hash('sha256', $jeton), time()]);
+        $session = StockageAuthCoach::lire()['sessions'][hash('sha256', $jeton)] ?? null;
+        if ($session === null || $session['expire_a'] <= time()) {
+            return null;
+        }
 
-        return $requete->fetch() ?: null;
+        $requete = Database::pdo()->prepare(
+            'SELECT id_coach, identifiant, nom, mot_de_passe_hash FROM coach WHERE id_coach = ?'
+        );
+        $requete->execute([$session['id_coach']]);
+        $coach = $requete->fetch();
+        if ($coach === false
+            || !hash_equals($session['empreinte_mot_de_passe'], hash('sha256', $coach['mot_de_passe_hash']))) {
+            return null;
+        }
+
+        unset($coach['mot_de_passe_hash']);
+        return $coach;
     }
 
     public static function deconnecter(string $jeton): void
     {
-        $requete = Database::pdo()->prepare('DELETE FROM coach_session WHERE jeton_hash = ?');
-        $requete->execute([hash('sha256', $jeton)]);
+        $jetonHash = hash('sha256', $jeton);
+        StockageAuthCoach::modifier(static function (array &$etat) use ($jetonHash): void {
+            unset($etat['sessions'][$jetonHash]);
+        });
     }
 }
-*/

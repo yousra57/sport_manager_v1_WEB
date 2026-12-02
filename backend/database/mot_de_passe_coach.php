@@ -1,5 +1,5 @@
 <?php
-/*
+
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') {
@@ -40,8 +40,6 @@ try {
         }
         $requete = $pdo->prepare('UPDATE coach SET mot_de_passe_hash = ? WHERE id_coach = ?');
         $requete->execute([$hash, $coachId]);
-        $requete = $pdo->prepare('DELETE FROM coach_session WHERE id_coach = ?');
-        $requete->execute([$coachId]);
     }
     $pdo->commit();
     fwrite(STDOUT, "Mot de passe pour {$identifiant} : {$motDePasse}\n");
@@ -51,8 +49,7 @@ try {
     }
     $message = $erreur instanceof PDOException && (int) ($erreur->errorInfo[1] ?? 0) === 1062
         ? "Cet identifiant existe déjà.\n"
-        : "Opération impossible. Vérifier la base, sa configuration et la migration auth_coach.sql.\n";
+        : "Opération impossible. Vérifier la configuration et la table coach de la base MariaDB.\n";
     fwrite(STDERR, $message);
     exit(1);
 }
-*/

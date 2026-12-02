@@ -133,11 +133,11 @@ En cas d'erreur, la réponse contient success=false et message.
 Un identifiant inexistant renvoie 404, une méthode interdite 405,
 et une erreur serveur 500.
 
-## API coach (à activer)
+## API coach
 
-1. Retirer les délimiteurs `/*` et `*/` du bloc ajouté dans `API/public/index.php`, puis de `API/coach.php`, `backend/models/AuthCoach.php` et `backend/database/mot_de_passe_coach.php`. L’API coach utilise aussi l’extension PHP `mbstring`.
-2. Retirer les mêmes délimiteurs de `backend/database/auth_coach.sql` et importer ce fichier dans la base MariaDB utilisée par l’application. La migration réutilise les comptes et équipes existants.
-3. Depuis la racine du projet, lancer `php backend/database/mot_de_passe_coach.php creer martin "Martin Dupont"` pour créer un compte ou `php backend/database/mot_de_passe_coach.php reinitialiser coach` pour attribuer un mot de passe au compte de démonstration. La commande affiche le mot de passe généré une fois. Une réinitialisation révoque les sessions du compte.
+L’API coach utilise l’extension PHP `mbstring` et la table `coach` du schéma existant. Les sessions et le compteur de tentatives sont conservés dans `backend/data/auth-coach/`, hors des dossiers publics. PHP crée ce dossier au premier accès et doit pouvoir y écrire. La variable d’environnement `AUTH_COACH_DATA_DIR` permet d’utiliser un autre dossier privé. Tous les processus PHP qui servent l’API doivent utiliser le même dossier.
+
+Depuis la racine du projet, lancer `php backend/database/mot_de_passe_coach.php creer martin "Martin Dupont"` pour créer un compte ou `php backend/database/mot_de_passe_coach.php reinitialiser coach` pour attribuer un mot de passe au compte de démonstration. La commande affiche le mot de passe généré une fois. Une réinitialisation révoque les sessions du compte.
 
 | Méthode et route | Détail |
 | --- | --- |

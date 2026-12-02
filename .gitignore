@@ -4,6 +4,7 @@
 # Ancienne base SQLite et fichiers temporaires associés
 /backend/data/*.sqlite
 /backend/data/*.sqlite-*
+/backend/data/auth-coach/
 
 # Journaux locaux
 *.log
