@@ -106,14 +106,16 @@ try {
         ],
     ];
 
-    foreach ($donnees as $i => $j) {
-        $joueur->execute([$j[0], $j[1], $j[2], $j[3], $j[4], $j[5], $j[6], $i + 1, $postes[$j[7]]]);
-        $joueurId = (int) $pdo->lastInsertId();
-        $affectation->execute(['2024-01-01', $equipes[$i % count($equipes)], $joueurId]);
+    foreach ($donnees as $indexEquipe => $joueurs) {
+        foreach ($joueurs as $j) {
+            $joueur->execute([$j[0], $j[1], $j[2], $j[3], $j[4], $j[5], $j[6], $j[7], $postes[$j[8]]]);
+            $joueurId = (int) $pdo->lastInsertId();
+            $affectation->execute(['2024-01-01', $equipes[$indexEquipe], $joueurId]);
+        }
     }
 
     $pdo->commit();
-    echo "Données de démonstration ajoutées : 4 équipes, 6 joueurs, 4 postes.\n";
+    echo "Données de démonstration ajoutées : 4 équipes, 44 joueurs, 4 postes.\n";
 } catch (Throwable $exception) {
     $pdo->rollBack();
     throw $exception;
