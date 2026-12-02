@@ -5,12 +5,12 @@
 </nav>
 
 <form method="post" action="<?= url('home') ?>" class="auth-form">
-    <label for="identifiant">identifiant</label>
+    <label for="identifiant">Identifiant</label>
     <input type="text" name="identifiant" id="identifiant">
-    <label for="password">mot de passe</label>
+    <label for="password">Mot de passe</label>
     <input type="password" name="password" id="password">
     <div class="auth-link-container">
-        <a href="<?= url('inscription') ?>" class="auth-link">vous avez pas de compte?</a>
+        <a href="<?= url('inscription') ?>" class="auth-link">Vous n'avez pas de compte?</a>
     </div>
-    <button type="submit">connexion</button>
+    <button type="submit">Connexion</button>
 </form>
