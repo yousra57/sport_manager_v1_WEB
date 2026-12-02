@@ -10,20 +10,29 @@ require_once __DIR__ . '/../bootstrap.php';
 
 $pdo = Database::pdo();
 
-// Ne jamais effacer ni compléter implicitement une base déjà utilisée.
-foreach (['coach', 'equipe', 'poste', 'joueur', 'affectation', 'blessure', 'matchs', 'participer'] as $table) {
-    if ((int) $pdo->query("SELECT COUNT(*) FROM " . $table)->fetchColumn() > 0) {
-        fwrite(STDERR, "Import annulé : la table $table contient déjà des données.\n");
-        exit(1);
-    }
+// Sérialiser les exécutions du seed sur cette base.
+$verrou = $pdo->query("SELECT CONCAT('seed:', SHA2(DATABASE(), 224))")->fetchColumn();
+$prendreVerrou = $pdo->prepare('SELECT GET_LOCK(?, 10)');
+$prendreVerrou->execute([$verrou]);
+if ((int) $prendreVerrou->fetchColumn() !== 1) {
+    fwrite(STDERR, "Le seed n’a pas pu obtenir le verrou d’import. Réessaie dans quelques secondes.\n");
+    exit(1);
 }
+$prendreVerrou->closeCursor();
 
-$pdo->beginTransaction();
 try {
-    $coach = $pdo->prepare('INSERT INTO coach (nom, identifiant, mot_de_passe_hash) VALUES (?, ?, ?)');
-    $coach->execute(['Coach principal', 'coach', password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT)]);
-    $coachId = (int) $pdo->lastInsertId();
+    $pdo->beginTransaction();
+    $ajouts = ['coach' => 0, 'équipes' => 0, 'postes' => 0, 'joueurs' => 0, 'affectations' => 0];
 
+    $coachId = $pdo->query("SELECT id_coach FROM coach ORDER BY (identifiant = 'coach') DESC, id_coach LIMIT 1")->fetchColumn();
+    if ($coachId === false) {
+        $coach = $pdo->prepare('INSERT INTO coach (nom, identifiant, mot_de_passe_hash) VALUES (?, ?, ?)');
+        $coach->execute(['Coach principal', 'coach', password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT)]);
+        $coachId = $pdo->lastInsertId();
+        $ajouts['coach']++;
+    }
+
+    $chercherEquipe = $pdo->prepare('SELECT id_equipe FROM equipe WHERE nom_equipe = ? ORDER BY id_equipe LIMIT 1');
     $equipe = $pdo->prepare('INSERT INTO equipe (nom_equipe, date_creation, couleur, couleur_secondaire, id_coach) VALUES (?, ?, ?, ?, ?)');
     $equipes = [];
     foreach ([
@@ -32,21 +41,43 @@ try {
         ['Marseille City', '#00AEEF', '#FFFFFF'],
         ['Bordeaux FC', '#7F1734', '#D4AF37'],
     ] as [$nom, $couleur, $secondaire]) {
-        $equipe->execute([$nom, '2024-01-01', $couleur, $secondaire, $coachId]);
-        $equipes[] = (int) $pdo->lastInsertId();
+        $chercherEquipe->execute([$nom]);
+        $equipeId = $chercherEquipe->fetchColumn();
+        if ($equipeId === false) {
+            $equipe->execute([$nom, '2024-01-01', $couleur, $secondaire, $coachId]);
+            $equipeId = $pdo->lastInsertId();
+            $ajouts['équipes']++;
+        }
+        $equipes[] = (int) $equipeId;
     }
 
+    $chercherPoste = $pdo->prepare('SELECT id_post FROM poste WHERE nom_post = ? ORDER BY id_post LIMIT 1');
     $poste = $pdo->prepare('INSERT INTO poste (nom_post) VALUES (?)');
     $postes = [];
     foreach (['Gardien', 'Défenseur', 'Milieu', 'Attaquant'] as $nom) {
-        $poste->execute([$nom]);
-        $postes[] = (int) $pdo->lastInsertId();
+        $chercherPoste->execute([$nom]);
+        $posteId = $chercherPoste->fetchColumn();
+        if ($posteId === false) {
+            $poste->execute([$nom]);
+            $posteId = $pdo->lastInsertId();
+            $ajouts['postes']++;
+        }
+        $postes[] = (int) $posteId;
     }
 
+    $chercherJoueur = $pdo->prepare(
+        'SELECT j.id_joueur, EXISTS (
+            SELECT 1 FROM affectation a WHERE a.id_joueur = j.id_joueur
+        ) AS a_un_historique
+        FROM joueur j
+        WHERE j.prenom = ? AND j.nom = ?
+        ORDER BY a_un_historique DESC, j.id_joueur
+        LIMIT 1'
+    );
     $joueur = $pdo->prepare('INSERT INTO joueur (prenom, nom, age, vitesse, endurance, technique, force_physique, numero, id_post) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
     $affectation = $pdo->prepare('INSERT INTO affectation (date_debut, id_equipe, id_joueur) VALUES (?, ?, ?)');
- // Postes : 0 = Gardien, 1 = Défenseur, 2 = Milieu, 3 = Attaquant
-    // Les clés 0 à 3 correspondent à l'ordre des équipes créées plus haut
+    // Postes : 0 = Gardien, 1 = Défenseur, 2 = Milieu, 3 = Attaquant
+    // Les clés 0 à 3 correspondent à l'ordre des équipes ci-dessus.
     $donnees = [
         // 0 = équipe de Paris FC : 4-3-3
         0 => [
@@ -107,16 +138,38 @@ try {
     ];
 
     foreach ($donnees as $indexEquipe => $joueurs) {
-        foreach ($joueurs as $j) {
-            $joueur->execute([$j[0], $j[1], $j[2], $j[3], $j[4], $j[5], $j[6], $j[7], $postes[$j[8]]]);
-            $joueurId = (int) $pdo->lastInsertId();
-            $affectation->execute(['2024-01-01', $equipes[$indexEquipe], $joueurId]);
+        $equipeId = $equipes[$indexEquipe];
+        foreach ($joueurs as [$prenom, $nom, $age, $vitesse, $endurance, $technique, $force, $numero, $indexPoste]) {
+            $chercherJoueur->execute([$prenom, $nom]);
+            $joueurExistant = $chercherJoueur->fetch();
+            if ($joueurExistant === false) {
+                $joueur->execute([$prenom, $nom, $age, $vitesse, $endurance, $technique, $force, $numero, $postes[$indexPoste]]);
+                $joueurId = $pdo->lastInsertId();
+                $ajouts['joueurs']++;
+            } else {
+                // Conserver l’historique des affectations, y compris les départs et transferts.
+                if ($joueurExistant['a_un_historique']) {
+                    continue;
+                }
+                $joueurId = $joueurExistant['id_joueur'];
+            }
+            $affectation->execute(['2024-01-01', $equipeId, $joueurId]);
+            $ajouts['affectations']++;
         }
     }
 
     $pdo->commit();
-    echo "Données de démonstration ajoutées : 4 équipes, 44 joueurs, 4 postes.\n";
+    if (array_sum($ajouts) === 0) {
+        echo "Les données de démonstration sont déjà présentes. Aucun ajout.\n";
+    } else {
+        echo "Données de démonstration ajoutées : {$ajouts['coach']} coach, {$ajouts['équipes']} équipe(s), "
+            . "{$ajouts['postes']} poste(s), {$ajouts['joueurs']} joueur(s), {$ajouts['affectations']} affectation(s).\n";
+    }
 } catch (Throwable $exception) {
-    $pdo->rollBack();
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     throw $exception;
+} finally {
+    $pdo->prepare('SELECT RELEASE_LOCK(?)')->execute([$verrou]);
 }
