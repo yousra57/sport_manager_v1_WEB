@@ -11,7 +11,7 @@ final class AuthCoach
 
     public static function compterTentative(string $adresse): bool
     {
-        $fenetre = intdiv(time(), 900);
+        $fenetre = intdiv(time(), 180); // Fenêtre de 3 minutes.
         $source = hash('sha256', $adresse);
 
         return StockageAuthCoach::modifier(static function (array &$etat) use ($fenetre, $source): bool {
@@ -21,7 +21,7 @@ final class AuthCoach
             }
 
             $tentatives = $etat['tentatives'][$source] ?? 0;
-            if ($tentatives >= 20) {
+            if ($tentatives >= 5) {
                 return false;
             }
 

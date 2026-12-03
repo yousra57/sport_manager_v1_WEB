@@ -30,7 +30,7 @@ class AuthController
                 $erreur = 'Veuillez saisir un identifiant et un mot de passe valides.';
             } elseif (!AuthCoach::compterTentative($_SERVER['REMOTE_ADDR'] ?? '')) {
                 http_response_code(429);
-                $erreur = 'Trop de tentatives de connexion. Veuillez réessayer dans quelques minutes.';
+                $erreur = 'Trop de tentatives de connexion! Veuillez réessayer dans 3 minutes.';
             } else {
                 try {
                     $session = AuthCoach::connecter($identifiant, $motDePasse);
