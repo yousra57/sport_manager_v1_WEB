@@ -11,13 +11,19 @@
     <div class="sport-auth-panel">
         <div class="sport-auth-content">
             <p class="sport-auth-title">Connexion à Sport Manager</p>
-            <form method="post" action="<?= url('home') ?>" class="sport-auth-form">
+            <?php if (!empty($erreur)): ?>
+                <p class="sport-auth-alert sport-auth-alert--error" role="alert"><?= e($erreur) ?></p>
+            <?php elseif (!empty($message)): ?>
+                <p class="sport-auth-alert sport-auth-alert--success" role="status"><?= e($message) ?></p>
+            <?php endif; ?>
+            <form method="post" action="<?= e(url('connexion')) ?>" class="sport-auth-form">
+                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
                 <label for="identifiant">Identifiant</label>
-                <input type="text" name="identifiant" id="identifiant">
+                <input type="text" name="identifiant" id="identifiant" value="<?= e($identifiant ?? '') ?>" maxlength="50" autocomplete="username" required>
                 <label for="password">Mot de passe</label>
-                <input type="password" name="password" id="password">
+                <input type="password" name="password" id="password" maxlength="72" autocomplete="current-password" required>
                 <div class="sport-auth-links">
-                    <a href="<?= url('inscription') ?>">Vous n'avez pas de compte?</a>
+                    <a href="<?= e(url('inscription')) ?>">Vous n'avez pas de compte?</a>
                 </div>
                 <button type="submit">Connexion</button>
             </form>

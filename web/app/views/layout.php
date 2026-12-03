@@ -22,7 +22,7 @@ $menu = [
 </head>
 <body>
 
-<?php if (!in_array($courante, ['connexion', 'inscription'], true)): ?>
+<?php if (!in_array($courante, ['connexion', 'inscription'], true) && coachConnecte() !== null): ?>
 <header class="site-header">
     <div class="wrap">
         <a class="logo" href="<?= url('home') ?>">Sp<i class="fa-solid fa-futbol"></i>rt<span>Manager<span></a>
@@ -30,9 +30,10 @@ $menu = [
             <?php foreach ($menu as $page => [$libelle, $pages]): ?>
                 <a href="<?= url($page) ?>" class="<?= in_array($courante, $pages, true) ? 'actif' : '' ?>"><?= e($libelle) ?></a>
             <?php endforeach; ?>
-            <div class="bouton-deconnexion">
-                <a href="<?= url('connexion') ?>">Déconnexion</a>
-            </div>
+            <form method="post" action="<?= e(url('deconnexion')) ?>" class="bouton-deconnexion">
+                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                <button type="submit">Déconnexion</button>
+            </form>
         </nav>
     </div>
 </header>
