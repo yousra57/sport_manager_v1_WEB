@@ -1,360 +1,274 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const stats = [
-  { label: "Matchs joués", mark: "M", tone: "blue" as const },
-  { label: "Victoires", mark: "V", tone: "green" as const },
-  { label: "Défaites", mark: "D", tone: "red" as const },
-  { label: "Matchs nuls", mark: "N", tone: "gold" as const },
+// Données d'exemple pour la page matchs (remplacées plus tard par l'API)
+const statsMatchs = [
+  { id: 1, label: "Matchs joués", valeur: 6 },
+  { id: 2, label: "Victoires", valeur: 3 },
+  { id: 3, label: "Défaites", valeur: 2 },
+  { id: 4, label: "Matchs nuls", valeur: 1 },
+];
+
+const derniersMatchs = [
+  { id: 1, domicile: "Paris FC", exterieur: "Lyon United", scoreDom: 3, scoreExt: 1, date: "02/12/2026" },
+  { id: 2, domicile: "Lyon United", exterieur: "Marseille City", scoreDom: 2, scoreExt: 2, date: "30/11/2026" },
+  { id: 3, domicile: "Marseille City", exterieur: "Paris FC", scoreDom: 0, scoreExt: 2, date: "28/11/2026" },
 ];
 
 export default function MatchsScreen() {
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.pageHeader}>
-          <Text style={styles.eyebrow}>SAISON</Text>
-          <Text style={styles.title}>Mes matchs</Text>
-          <Text style={styles.description}>
-            Retrouve les résultats du club et prépare tes prochaines rencontres.
-          </Text>
+    <SafeAreaView style={styles.ecran}>
+      <ScrollView contentContainerStyle={styles.contenu}>
+        {/* En-tête */}
+        <View style={styles.entete}>
+          <Text style={styles.titre}>Mes matchs</Text>
+          <Text style={styles.sousTitre}>Résultats et simulation entre vos équipes</Text>
         </View>
 
-        <View style={styles.statsGrid}>
-          {stats.map((stat) => (
-            <View key={stat.label} style={styles.statCard}>
-              <View style={[styles.statMark, styles[`${stat.tone}Mark`]]}>
-                <Text style={[styles.statMarkText, styles[`${stat.tone}Text`]]}>
-                  {stat.mark}
-                </Text>
-              </View>
-              <View style={styles.statCopy}>
-                <Text style={styles.statValue}>—</Text>
-                <Text style={styles.statLabel}>{stat.label}</Text>
-              </View>
+        {/* Grille des 4 statistiques */}
+        <View style={styles.grilleStats}>
+          {statsMatchs.map((stat) => (
+            <View key={stat.id} style={styles.carteStat}>
+              <Text style={styles.statValeur}>{stat.valeur}</Text>
+              <Text style={styles.statLabel}>{stat.label}</Text>
             </View>
           ))}
         </View>
 
-        <View style={[styles.panel, styles.simulatorPanel]}>
-          <View style={styles.panelHeader}>
-            <View style={styles.panelIcon}>
-              <Text style={styles.panelIconText}>⚽</Text>
-            </View>
-            <View style={styles.panelHeadingCopy}>
-              <Text style={styles.panelTitle}>Simuler un match</Text>
-              <Text style={styles.panelDescription}>
-                Choisis deux équipes pour générer un résultat.
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.teamSelection}>
-            <View style={styles.teamPicker}>
-              <Text style={styles.fieldLabel}>À DOMICILE</Text>
-              <View style={styles.selectPlaceholder}>
-                <Text style={styles.selectText}>Sélectionner une équipe</Text>
-                <Text style={styles.selectChevron}>⌄</Text>
-              </View>
-            </View>
-
-            <View style={styles.versusRow}>
-              <View style={styles.versusLine} />
-              <Text style={styles.versusText}>VS</Text>
-              <View style={styles.versusLine} />
-            </View>
-
-            <View style={styles.teamPicker}>
-              <Text style={styles.fieldLabel}>À L’EXTÉRIEUR</Text>
-              <View style={styles.selectPlaceholder}>
-                <Text style={styles.selectText}>Sélectionner une équipe</Text>
-                <Text style={styles.selectChevron}>⌄</Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.simulateButton}>
-            <Text style={styles.simulateButtonText}>Lancer la simulation</Text>
-          </View>
-          <Text style={styles.simulatorNote}>
-            Le simulateur sera actif lorsque les équipes seront disponibles dans l’application.
+        {/* Bloc simulation (interface uniquement) */}
+        <View style={styles.blocSimulation}>
+          <Text style={styles.titreBloc}>Simuler un match</Text>
+          <Text style={styles.details}>
+            Choisissez deux équipes (7 joueurs minimum dont 1 gardien).
           </Text>
-        </View>
 
-        <View style={styles.panel}>
-          <View style={styles.historyHeader}>
-            <View style={[styles.panelIcon, styles.historyIcon]}>
-              <Text style={styles.historyIconText}>↺</Text>
+          <View style={styles.ligneEquipes}>
+            <View style={styles.champEquipe}>
+              <Text style={styles.champLabel}>Domicile</Text>
+              <Text style={styles.champValeur}>Paris FC</Text>
             </View>
-            <View style={styles.panelHeadingCopy}>
-              <Text style={styles.panelTitle}>Derniers matchs joués</Text>
-              <Text style={styles.panelDescription}>Les résultats récents du club.</Text>
+
+            <Text style={styles.vs}>VS</Text>
+
+            <View style={styles.champEquipe}>
+              <Text style={styles.champLabel}>Extérieur</Text>
+              <Text style={styles.champValeur}>Lyon United</Text>
             </View>
-            <Text style={styles.seeAll}>Voir tout</Text>
           </View>
 
-          <View style={styles.emptyHistory}>
-            <View style={styles.emptyBall}>
-              <Text style={styles.emptyBallText}>⚽</Text>
-            </View>
-            <Text style={styles.emptyTitle}>Aucun match pour le moment</Text>
-            <Text style={styles.emptyDescription}>
-              Les résultats de tes équipes apparaîtront ici après les premiers matchs.
-            </Text>
-          </View>
+          <TouchableOpacity style={styles.bouton} activeOpacity={0.8}>
+            <Text style={styles.boutonTexte}>Lancer la simulation</Text>
+          </TouchableOpacity>
         </View>
+
+        {/* Liste des derniers matchs */}
+        <Text style={styles.titreSection}>Derniers matchs joués</Text>
+        {derniersMatchs.map((match) => {
+          // On choisit le texte et la couleur du badge selon le score
+          let resultat = "Match nul";
+          let styleBadge = styles.badgeNeutre;
+          let styleTexte = styles.texteNeutre;
+
+          if (match.scoreDom > match.scoreExt) {
+            resultat = "Victoire";
+            styleBadge = styles.badgeVert;
+            styleTexte = styles.texteVert;
+          } else if (match.scoreDom < match.scoreExt) {
+            resultat = "Défaite";
+            styleBadge = styles.badgeRouge;
+            styleTexte = styles.texteRouge;
+          }
+
+          return (
+            <View key={match.id} style={styles.carteMatch}>
+              <View style={styles.ligneScore}>
+                <Text style={styles.nomEquipe}>{match.domicile}</Text>
+                <Text style={styles.score}>
+                  {match.scoreDom} - {match.scoreExt}
+                </Text>
+                <Text style={styles.nomEquipe}>{match.exterieur}</Text>
+              </View>
+
+              <View style={styles.basMatch}>
+                <Text style={styles.details}>{match.date}</Text>
+                <View style={[styles.badge, styleBadge]}>
+                  <Text style={styleTexte}>{resultat}</Text>
+                </View>
+              </View>
+            </View>
+          );
+        })}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  ecran: {
     flex: 1,
-    backgroundColor: "#f6f8f6",
+    backgroundColor: "#f4f7f5",
   },
-  content: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 28,
-    gap: 20,
-  },
-  pageHeader: {
-    gap: 5,
-  },
-  eyebrow: {
-    color: "#08794b",
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1.5,
-  },
-  title: {
-    color: "#14251d",
-    fontSize: 30,
-    lineHeight: 36,
-    fontWeight: "800",
-    letterSpacing: -1,
-  },
-  description: {
-    maxWidth: 330,
-    color: "#65736b",
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  statsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-  },
-  statCard: {
-    width: "48%",
-    minHeight: 78,
-    flexGrow: 1,
-    flexBasis: "45%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 11,
-    padding: 11,
-    borderWidth: 1,
-    borderColor: "#e8eee9",
-    borderRadius: 16,
-    backgroundColor: "#ffffff",
-  },
-  statMark: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  blueMark: { backgroundColor: "#eaf2fc" },
-  greenMark: { backgroundColor: "#e1f9ed" },
-  redMark: { backgroundColor: "#fff0ed" },
-  goldMark: { backgroundColor: "#feffdf" },
-  statMarkText: {
-    fontSize: 15,
-    fontWeight: "800",
-  },
-  blueText: { color: "#238291" },
-  greenText: { color: "#2d9728" },
-  redText: { color: "#97322d" },
-  goldText: { color: "#9c8b20" },
-  statCopy: {
-    flex: 1,
-  },
-  statValue: {
-    color: "#14251d",
-    fontSize: 21,
-    lineHeight: 24,
-    fontWeight: "800",
-  },
-  statLabel: {
-    marginTop: 2,
-    color: "#65736b",
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  panel: {
+  contenu: {
     padding: 16,
-    borderWidth: 1,
-    borderColor: "#e5ece7",
-    borderRadius: 18,
-    backgroundColor: "#ffffff",
-  },
-  simulatorPanel: {
-    borderColor: "#d8efdf",
-    backgroundColor: "#eaffead5",
-  },
-  panelHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 11,
-  },
-  panelIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#d8f1e2",
-  },
-  panelIconText: {
-    fontSize: 20,
-  },
-  panelHeadingCopy: {
-    flex: 1,
-    gap: 3,
-  },
-  panelTitle: {
-    color: "#142b45",
-    fontSize: 16,
-    fontWeight: "800",
-  },
-  panelDescription: {
-    color: "#65736b",
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  teamSelection: {
-    marginTop: 19,
     gap: 12,
   },
-  teamPicker: {
-    gap: 7,
+  entete: {
+    marginBottom: 4,
   },
-  fieldLabel: {
-    color: "#526258",
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 0.8,
+  titre: {
+    fontSize: 26,
+    fontWeight: "bold",
+    color: "#14251d",
   },
-  selectPlaceholder: {
-    minHeight: 46,
+  sousTitre: {
+    fontSize: 14,
+    color: "#6b7a72",
+    marginTop: 4,
+  },
+  grilleStats: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  carteStat: {
+    width: "48%",
+    backgroundColor: "#ffffff",
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#e4ebe6",
+  },
+  statValeur: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#14251d",
+  },
+  statLabel: {
+    fontSize: 13,
+    color: "#6b7a72",
+    marginTop: 2,
+  },
+  blocSimulation: {
+    backgroundColor: "#ffffff",
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#e4ebe6",
+    gap: 12,
+  },
+  titreBloc: {
+    fontSize: 17,
+    fontWeight: "bold",
+    color: "#14251d",
+  },
+  ligneEquipes: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  champEquipe: {
+    flex: 1,
+    backgroundColor: "#f4f7f5",
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#e4ebe6",
+  },
+  champLabel: {
+    fontSize: 11,
+    color: "#6b7a72",
+  },
+  champValeur: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#14251d",
+    marginTop: 2,
+  },
+  vs: {
+    fontSize: 13,
+    fontWeight: "bold",
+    color: "#6b7a72",
+  },
+  bouton: {
+    backgroundColor: "#08794b",
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+  boutonTexte: {
+    color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "bold",
+  },
+  titreSection: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#14251d",
+    marginTop: 6,
+  },
+  carteMatch: {
+    backgroundColor: "#ffffff",
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#e4ebe6",
+    gap: 10,
+  },
+  ligneScore: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: "#d9e2dc",
-    borderRadius: 10,
-    backgroundColor: "#ffffff",
   },
-  selectText: {
-    color: "#89948d",
-    fontSize: 13,
-  },
-  selectChevron: {
-    color: "#65736b",
-    fontSize: 19,
-    lineHeight: 21,
-  },
-  versusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-  },
-  versusLine: {
-    width: 35,
-    height: 1,
-    backgroundColor: "#bfd7c7",
-  },
-  versusText: {
-    color: "#89948d",
-    fontSize: 11,
-    fontWeight: "800",
-  },
-  simulateButton: {
-    minHeight: 46,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 17,
-    borderRadius: 10,
-    backgroundColor: "#08794b",
-    opacity: 0.58,
-  },
-  simulateButtonText: {
-    color: "#ffffff",
+  nomEquipe: {
+    flex: 1,
     fontSize: 14,
-    fontWeight: "800",
-  },
-  simulatorNote: {
-    marginTop: 9,
-    color: "#65736b",
-    fontSize: 11,
-    lineHeight: 16,
-    textAlign: "center",
-  },
-  historyHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  historyIcon: {
-    backgroundColor: "#feffdf",
-  },
-  historyIconText: {
-    color: "#9c8b20",
-    fontSize: 24,
-    fontWeight: "700",
-  },
-  seeAll: {
-    color: "#08794b",
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  emptyHistory: {
-    alignItems: "center",
-    paddingTop: 24,
-    paddingBottom: 9,
-  },
-  emptyBall: {
-    width: 54,
-    height: 54,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 27,
-    backgroundColor: "#f2f7f4",
-  },
-  emptyBallText: {
-    fontSize: 27,
-  },
-  emptyTitle: {
-    marginTop: 11,
+    fontWeight: "bold",
     color: "#14251d",
-    fontSize: 14,
-    fontWeight: "700",
     textAlign: "center",
   },
-  emptyDescription: {
-    maxWidth: 250,
-    marginTop: 5,
-    color: "#7b867f",
+  score: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#08794b",
+    paddingHorizontal: 10,
+  },
+  basMatch: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  details: {
+    fontSize: 13,
+    color: "#6b7a72",
+  },
+  badge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  badgeVert: {
+    backgroundColor: "#e4f3e8",
+  },
+  texteVert: {
+    color: "#08794b",
     fontSize: 12,
-    lineHeight: 17,
-    textAlign: "center",
+    fontWeight: "bold",
+  },
+  badgeRouge: {
+    backgroundColor: "#fceaea",
+  },
+  texteRouge: {
+    color: "#b42318",
+    fontSize: 12,
+    fontWeight: "bold",
+  },
+  badgeNeutre: {
+    backgroundColor: "#edf1ef",
+  },
+  texteNeutre: {
+    color: "#4d5c54",
+    fontSize: 12,
+    fontWeight: "bold",
   },
 });
