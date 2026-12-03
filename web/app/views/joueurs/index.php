@@ -8,10 +8,16 @@
     </head>
 
     <body>
-    <h1>Joueurs</h1>
+    <div class="entete">
+        <h1>Joueurs</h1>
+        <button type="submit" class="crud-ajout">
+            <i class="fa-solid fa-user-plus"></i>
+            Joueur
+        </button>
+    </div>
         <table>
             <thead>
-                <tr>
+                <tr>    
                     <th class="num">N°</th>
                     <th>Nom</th>
                     <th>Équipe</th>

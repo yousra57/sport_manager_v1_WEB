@@ -9,9 +9,13 @@
 
 <body>
     <!-- Tableau d'affichage de toutes les équipes -->
-
-    <h1>Équipes</h1>
-
+    <div class="entete">
+        <h1>Équipes</h1>
+        <button type="submit" class="crud-ajout">
+            <i class="fa-solid fa-users"></i>
+            Équipe
+        </button>
+    </div>
     <table>
         <thead>
             <tr>
