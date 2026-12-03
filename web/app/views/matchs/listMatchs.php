@@ -11,14 +11,16 @@
                 <h2>Matchs joués</h2>
                 <p><?= e(count($matchs)) ?> résultat(s)</p>
             </div>
-            <form method="POST" action="<?= e(url('listMatch')) ?>" onsubmit="return confirm('Supprimer tous les matchs enregistrés ? Cette action est définitive.');">
+            <form method="POST" action="<?= e(url('listMatch')) ?>" onsubmit="return confirm('Supprimer tous vos matchs enregistrés ? Cette action est définitive.');">
+                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
                 <input type="hidden" name="action" value="reinitialiser">
-                <button class="match-delete-button" type="submit"><i class="fa-solid fa-rotate-left"></i> Réinitialiser</button>
+                <button class="match-delete-button" type="submit" <?= $matchs === [] ? 'disabled' : '' ?>><i class="fa-solid fa-rotate-left"></i> Réinitialiser</button>
             </form>
             <a class="match-back-button" href="<?= e(url('match')) ?>">Retour aux matchs</a>
         </div>
 
         <form method="POST" action="<?= e(url('listMatch')) ?>" onsubmit="return confirm('Supprimer les matchs sélectionnés ?');">
+            <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
             <input type="hidden" name="action" value="supprimer_selection">
             <div class="match-table-wrap">
                 <table class="match-history-table">

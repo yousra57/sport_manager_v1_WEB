@@ -22,38 +22,44 @@
             </thead>
 
             <tbody>
-                <?php foreach ($joueurs as $joueur): ?>
+                <?php if ($joueurs === []): ?>
                     <tr>
-                        <td class="num">
-                            <?= (int) $joueur['numero'] ?>
-                        </td>
-                        <td>
-                            <a href="<?= url('joueur', ['id' => $joueur['id']]) ?>">
-                                <?= e($joueur['prenom'] . ' ' . $joueur['nom']) ?>
-                            </a>
-                        </td>
-                        <td>
-                            <?php if ($joueur['equipe_id'] !== null): ?>
-                                <a href="<?= url('equipe', ['id' => $joueur['equipe_id']]) ?>">
-                                    <?= e($joueur['equipe_nom']) ?>
-                                </a>
-                            <?php else: ?>
-                                Sans équipe
-                            <?php endif; ?>
-                        </td>
-                        <td>
-                            <?= e($joueur['poste_nom']) ?>
-                        </td>
-                        <td class="num">
-                            <?= (int) $joueur['age'] ?>
-                        </td>
-                        <td>
-                            <?= $joueur['est_blesse'] 
-                                ? '<span class="tag rouge">Blessé</span>' 
-                                : '<span class="tag vert">Apte</span>' ?>
-                        </td>
+                        <td colspan="6" class="vide">Aucun joueur dans vos équipes pour le moment.</td>
                     </tr>
-                <?php endforeach; ?>
+                <?php else: ?>
+                    <?php foreach ($joueurs as $joueur): ?>
+                        <tr>
+                            <td class="num">
+                                <?= (int) $joueur['numero'] ?>
+                            </td>
+                            <td>
+                                <a href="<?= url('joueur', ['id' => $joueur['id']]) ?>">
+                                    <?= e($joueur['prenom'] . ' ' . $joueur['nom']) ?>
+                                </a>
+                            </td>
+                            <td>
+                                <?php if ($joueur['equipe_id'] !== null): ?>
+                                    <a href="<?= url('equipe', ['id' => $joueur['equipe_id']]) ?>">
+                                        <?= e($joueur['equipe_nom']) ?>
+                                    </a>
+                                <?php else: ?>
+                                    Sans équipe
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <?= e($joueur['poste_nom']) ?>
+                            </td>
+                            <td class="num">
+                                <?= (int) $joueur['age'] ?>
+                            </td>
+                            <td>
+                                <?= $joueur['est_blesse'] 
+                                    ? '<span class="tag rouge">Blessé</span>' 
+                                    : '<span class="tag vert">Apte</span>' ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
     </body>

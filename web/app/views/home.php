@@ -74,16 +74,20 @@
                     <a class="dashboard-title-link" href="<?= url('equipes') ?>">mes equipes</a>
                 </h2>
             </div>
-            <?php foreach ($dernieresEquipes as $equipe): ?>
-            <article class="dashboard-equipe">
-                <i class="fa-solid fa-shield-halved"></i>
-                <div class="dashboard-equipe-content">
-                    <p class="dashboard-equipe-title"><?= e($equipe['nom_equipe']) ?></p>
-                    <p class="dashboard-equipe-valeu"><?= e($equipe['nb_joueurs']) ?> joueur(s)</p>
-                </div>
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            </article>
-            <?php endforeach ?>
+            <?php if ($dernieresEquipes === []): ?>
+                <p>Aucune équipe enregistrée pour le moment.</p>
+            <?php else: ?>
+                <?php foreach ($dernieresEquipes as $equipe): ?>
+                <article class="dashboard-equipe">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div class="dashboard-equipe-content">
+                        <p class="dashboard-equipe-title"><?= e($equipe['nom_equipe']) ?></p>
+                        <p class="dashboard-equipe-valeu"><?= e($equipe['nb_joueurs']) ?> joueur(s)</p>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </article>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </section>
         <section class="dashboard-equipes">
             <div class="dashboard-equipes-header">

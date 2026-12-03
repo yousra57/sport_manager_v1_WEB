@@ -55,11 +55,18 @@
                 <p>Choisis les deux équipes pour générer un résultat aléatoire.</p>
             </div>
         </div>
+        <?php if (!empty($erreurSimulation)): ?>
+            <p class="sport-auth-alert sport-auth-alert--error" role="alert"><?= e($erreurSimulation) ?></p>
+        <?php endif; ?>
+        <?php if (count($listDesEquipe) < 2): ?>
+            <p class="match-empty">Il faut au moins 2 de vos équipes (avec au moins 7 joueurs chacune) pour simuler un match.</p>
+        <?php endif; ?>
         <form action="" method="POST" class="match-form">
+            <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
             <!-- <div> -->
                 <label for="equipe_domicile">
                     Équipe à domicile
-                    <select name="equipe_domicile" id="equipe_domicile">
+                    <select name="equipe_domicile" id="equipe_domicile" <?= count($listDesEquipe) < 2 ? 'disabled' : '' ?>>
                         <option value="">Sélectionner une équipe domc</option>
                         <?php foreach($listDesEquipe as $equipe): ?>
                             <option value="<?= e($equipe['id_equipe']) ?>"><?= e($equipe['nom_equipe']) ?></option>
@@ -71,7 +78,7 @@
             <!-- <div> -->
                 <label for="equipe_exterieure">
                     Équipe à l’extérieur
-                    <select name="equipe_exterieure" id="equipe_exterieure">
+                    <select name="equipe_exterieure" id="equipe_exterieure" <?= count($listDesEquipe) < 2 ? 'disabled' : '' ?>>
                         <option value="">Sélectionner une équipe extr</option>
                         <?php foreach($listDesEquipe as $equipe): ?>
                             <option value="<?= e($equipe['id_equipe']) ?>"><?= e($equipe['nom_equipe']) ?></option>
@@ -79,7 +86,7 @@
                     </select>
                 </label>
             <!-- </div> -->
-            <button type="submit" class="match-submit">
+            <button type="submit" class="match-submit" <?= count($listDesEquipe) < 2 ? 'disabled' : '' ?>>
                 <i class="fa-solid fa-play"></i>
                 Lancer la simulation
             </button>
@@ -124,23 +131,27 @@
             </div>
         </div>
         <div class="match-list">
-            <?php foreach ($derniersMatchs as $match): ?>
-                <article class="match-row">
-                    <div class="match-team">
-                        <span><?= e($match['equipe_domicile']) ?></span>
-                        <span><?= e($match['score_dom']) ?> - <?= e($match['score_ext']) ?></span>
-                        <span><?= e($match['equipe_exterieure']) ?></span>
-                    </div>
-                    <time datetime="#"><?= e($match['date_match']) ?></time>
-                    <?php if ($match['score_dom'] > $match['score_ext']): ?>
-                        <span class="match-badge win">Victoire</span>
-                    <?php elseif ($match['score_dom'] < $match['score_ext']): ?>
-                        <span class="match-badge losse">Défaite</span>
-                    <?php else: ?>
-                        <span class="match-badge tie">Match nul</span>
-                    <?php endif; ?>
-                </article>
-            <?php endforeach; ?>
+            <?php if ($derniersMatchs === []): ?>
+                <p class="match-empty">Aucun match joué pour le moment.</p>
+            <?php else: ?>
+                <?php foreach ($derniersMatchs as $match): ?>
+                    <article class="match-row">
+                        <div class="match-team">
+                            <span><?= e($match['equipe_domicile']) ?></span>
+                            <span><?= e($match['score_dom']) ?> - <?= e($match['score_ext']) ?></span>
+                            <span><?= e($match['equipe_exterieure']) ?></span>
+                        </div>
+                        <time datetime="#"><?= e($match['date_match']) ?></time>
+                        <?php if ($match['score_dom'] > $match['score_ext']): ?>
+                            <span class="match-badge win">Victoire</span>
+                        <?php elseif ($match['score_dom'] < $match['score_ext']): ?>
+                            <span class="match-badge losse">Défaite</span>
+                        <?php else: ?>
+                            <span class="match-badge tie">Match nul</span>
+                        <?php endif; ?>
+                    </article>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
     </section>
 </section>

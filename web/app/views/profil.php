@@ -80,7 +80,8 @@
                 <h3>Réinitialiser les matchs</h3>
                 <p>Supprimez les données des matchs pour repartir de zéro et recommencer une nouvelle list.</p>
             </div>
-            <form method="POST" action="<?= e(url('listMatch')) ?>" onsubmit="return confirm('Supprimer tous les matchs enregistrés ? Cette action est définitive.');">
+            <form method="POST" action="<?= e(url('listMatch')) ?>" onsubmit="return confirm('Supprimer tous vos matchs enregistrés ? Cette action est définitive.');">
+                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
                 <input type="hidden" name="action" value="reinitialiser">
                 <button class="profil-bouton" type="submit">Réinitialiser</button>
             </form>

@@ -3,61 +3,74 @@ class MatchController
 {
     public function liste(): void
     {
+        $coachId = (int) exigerConnexion()['id_coach'];
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $action = $_POST['action'] ?? '';
-            if ($action === 'reinitialiser') {
-                Matchs::reinitialiserMatchs();
-            } elseif ($action === 'supprimer_selection') {
-                $ids = $_POST['matchs'] ?? [];
-                Matchs::supprimerMatchsSelectionnes(is_array($ids) ? $ids : []);
+            if (verifierCsrf($_POST['csrf_token'] ?? null)) {
+                $action = $_POST['action'] ?? '';
+                if ($action === 'reinitialiser') {
+                    Matchs::reinitialiserMatchs($coachId);
+                } elseif ($action === 'supprimer_selection') {
+                    $ids = $_POST['matchs'] ?? [];
+                    Matchs::supprimerMatchsSelectionnes(is_array($ids) ? $ids : [], $coachId);
+                }
             }
 
-            header('Location: ' . url('listMatch'));
-            exit;
+            rediriger(url('listMatch'));
         }
 
         render('matchs/listMatchs', [
             'titre' => 'Liste des matchs',
-            'matchs' => Matchs::tousLesMatchs(),
+            'matchs' => Matchs::tousLesMatchs($coachId),
         ]);
     }
 
     public function index(): void
     {
+        $coachId = (int) exigerConnexion()['id_coach'];
         $matchSimulature = null;
+        $erreurSimulation = null;
 
-        //on recupere tt la list des equipe mais on chosir que les equipe avec 7 joueurs ou plus
+        // on récupère uniquement les équipes du coach connecté avec 7 joueurs ou plus
         $listDesEquipe = array_values(array_filter(
-            Equipe::all(),
+            Equipe::all($coachId),
             static fn(array $equipe): bool => (int) ($equipe['nb_joueurs'] ?? 0) >= 7
         ));
+        $equipesAutorisees = [];
+        foreach ($listDesEquipe as $equipe) {
+            $equipesAutorisees[(int) $equipe['id_equipe']] = $equipe['nom_equipe'];
+        }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $idDomicile = (int) ($_POST['equipe_domicile'] ?? 0);
             $idExterieur = (int) ($_POST['equipe_exterieure'] ?? 0);
 
-            if ($idDomicile > 0 && $idExterieur > 0) {
-                $matchSimulature = Matchs::matchSimul($idDomicile, $idExterieur);
-                
-                foreach ($listDesEquipe as $equipe) {
-                    if ((int) $equipe['id_equipe'] === $idDomicile) {
-                        $matchSimulature['equipe_domicile'] = $equipe['nom_equipe'];
-                    }
-                    if ((int) $equipe['id_equipe'] === $idExterieur) {
-                        $matchSimulature['equipe_exterieure'] = $equipe['nom_equipe'];
-                    }
-                }
+            if (!verifierCsrf($_POST['csrf_token'] ?? null)) {
+                http_response_code(400);
+                $erreurSimulation = 'La session du formulaire a expiré. Veuillez réessayer.';
+            } elseif (!isset($equipesAutorisees[$idDomicile], $equipesAutorisees[$idExterieur])) {
+                http_response_code(400);
+                $erreurSimulation = 'Veuillez sélectionner deux de vos équipes valides (au moins 7 joueurs chacune).';
+            } elseif ($idDomicile === $idExterieur) {
+                http_response_code(400);
+                $erreurSimulation = 'Veuillez choisir deux équipes différentes.';
+            } else {
+                $matchSimulature = Matchs::matchSimul($idDomicile, $idExterieur, $coachId);
+                $matchSimulature['equipe_domicile'] = $equipesAutorisees[$idDomicile];
+                $matchSimulature['equipe_exterieure'] = $equipesAutorisees[$idExterieur];
             }
         }
+
         render('matchs/index', [
             'titre' => 'matchs',
-            'nombreMatchs' => Matchs::countMatch(),
-            'nombreMatchsNuls' => Matchs::matchNuls(),
-            'nombreMatchsGagne' => Matchs::matchGagne(),
-            'nombreMatchsPerdu' => Matchs::matchPerdu(),
-            'derniersMatchs' => Matchs::latestMatchs(),
+            'nombreMatchs' => Matchs::countMatch($coachId),
+            'nombreMatchsNuls' => Matchs::matchNuls($coachId),
+            'nombreMatchsGagne' => Matchs::matchGagne($coachId),
+            'nombreMatchsPerdu' => Matchs::matchPerdu($coachId),
+            'derniersMatchs' => Matchs::latestMatchs($coachId),
             'listDesEquipe' => $listDesEquipe,
             'matchSimulature' => $matchSimulature,
+            'erreurSimulation' => $erreurSimulation,
         ]);
     }
 }
