@@ -11,17 +11,21 @@
     <div class="sport-auth-panel">
         <div class="sport-auth-content">
             <p class="sport-auth-title">Créer un compte Sport Manager</p>
-            <form method="post" action="<?= url('home') ?>" class="sport-auth-form">
+            <?php if (!empty($erreur)): ?>
+                <p class="sport-auth-alert sport-auth-alert--error" role="alert"><?= e($erreur) ?></p>
+            <?php endif; ?>
+            <form method="post" action="<?= e(url('inscription')) ?>" class="sport-auth-form">
+                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
                 <label for="name">Nom d'utilisateur</label>
-                <input type="text" name="name" id="name">
+                <input type="text" name="name" id="name" value="<?= e($nom ?? '') ?>" maxlength="100" autocomplete="name" required>
                 <label for="identifiant">Identifiant</label>
-                <input type="text" name="identifiant" id="identifiant">
+                <input type="text" name="identifiant" id="identifiant" value="<?= e($identifiant ?? '') ?>" maxlength="50" autocomplete="username" required>
                 <label for="password">Mot de passe</label>
-                <input type="password" name="password" id="password">
+                <input type="password" name="password" id="password" minlength="8" maxlength="72" autocomplete="new-password" required>
                 <label for="confirm_password">Confirmer mot de passe</label>
-                <input type="password" name="confirm_password" id="confirm_password">
+                <input type="password" name="confirm_password" id="confirm_password" minlength="8" maxlength="72" autocomplete="new-password" required>
                 <div class="sport-auth-links">
-                    <a href="<?= url('connexion') ?>">Vous avez déjà un compte?</a>
+                    <a href="<?= e(url('connexion')) ?>">Vous avez déjà un compte?</a>
                 </div>
                 <button type="submit">Inscription</button>
             </form>

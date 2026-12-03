@@ -5,7 +5,7 @@
                 <i class="fa-solid fa-chart-line"></i>
                 Espace coach
             </p>
-            <h1 class="dashboard-title">Bonjour, coach&nbsp;!</h1>
+            <h1 class="dashboard-title">Bonjour, <?= e($coach['nom'] ?? 'coach') ?>&nbsp;!</h1>
             <p class="dashboard-description">Voici le résumé de votre club. Retrouvez rapidement vos équipes et votre effectif.</p>
         </div>
 

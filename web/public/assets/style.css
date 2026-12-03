@@ -27,10 +27,13 @@ code { background: var(--fond-doux); padding: 1px 5px; border-radius: 4px; font-
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; }
 .logo { font-weight: 700; color: var(--texte); }
 .logo:hover { text-decoration: none; }
-nav { display: flex; gap: 18px; }
+nav { display: flex; align-items: center; gap: 18px; }
 nav a { color: var(--discret); padding: 4px 0; border-bottom: 2px solid transparent; }
 nav a:hover { color: var(--texte); text-decoration: none; }
 nav a.actif { color: var(--texte); border-bottom-color: var(--accent); }
+.bouton-deconnexion { margin: 0; }
+.bouton-deconnexion button { background: transparent; border: 0; padding: 4px 0; color: var(--discret); font: inherit; cursor: pointer; border-bottom: 2px solid transparent; }
+.bouton-deconnexion button:hover { color: var(--texte); }
 
 /* ---- Contenu ---- */
 main.wrap { padding-top: 28px; padding-bottom: 60px; }
@@ -102,6 +105,9 @@ figcaption { font-size: .85rem; color: var(--discret); margin-top: 6px; }
 .sport-auth-panel { display: flex; align-items: center; justify-content: center; padding: 38px; }
 .sport-auth-content { width: min(420px, 100%); }
 .sport-auth-title { margin: 0 0 18px; font-size: 16px; font-weight: 650; }
+.sport-auth-alert { margin: 0 0 16px; padding: 11px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; }
+.sport-auth-alert--error { background: rgba(220, 38, 38, .16); border: 1px solid rgba(248, 113, 113, .45); color: #fecaca; }
+.sport-auth-alert--success { background: rgba(38, 124, 69, .24); border: 1px solid rgba(112, 198, 139, .5); color: #dcfce7; }
 .sport-auth-form { display: flex; flex-direction: column; gap: 9px; }
 .sport-auth-form label { margin-top: 7px; color: #d7ded9; font-size: 13px; }
 .sport-auth-form input { width: 100%; height: 49px; padding: 0 14px; color: #f5f7f6; background: transparent; border: 1px solid #48524c; border-radius: 14px; font: inherit; font-size: 14px; }

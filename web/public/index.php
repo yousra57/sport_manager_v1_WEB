@@ -3,15 +3,24 @@
 
 require __DIR__ . '/../app/bootstrap.php';
 
-$page = $_GET['p'] ?? 'connexion';
+header('Cache-Control: no-store');
+
+$page = $_GET['p'] ?? (coachConnecte() !== null ? 'home' : 'connexion');
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: null;
+
+if (!in_array($page, ['connexion', 'inscription', 'deconnexion'], true)) {
+    exigerConnexion();
+}
 
 switch ($page) {
     case 'connexion':
-        render('auth/connexion', ['titre' => 'connexion']);
+        (new AuthController())->connexion();
         break;
     case 'inscription':
-        render('auth/inscription', ['titre' => 'inscription']);
+        (new AuthController())->inscription();
+        break;
+    case 'deconnexion':
+        (new AuthController())->deconnexion();
         break;
     case 'home':
         (new HomeController())->index();

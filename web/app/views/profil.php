@@ -22,11 +22,11 @@
         <dl class="profil-infos">
             <div>
                 <dt>Nom</dt>
-                <dd>Coach Choac</dd>
+                <dd><?= e($coach['nom'] ?? '') ?></dd>
             </div>
             <div>
-                <dt>Identifient</dt>
-                <dd>mr.coachman</dd>
+                <dt>Identifiant</dt>
+                <dd><?= e($coach['identifiant'] ?? '') ?></dd>
             </div>
         </dl>
     </section>
@@ -56,7 +56,10 @@
                 <h3>Déconnexion</h3>
                 <p>Fermer votre session sur cet appareil.</p>
             </div>
-            <a href="<?= url('connexion') ?>" class="profil-bouton">Se déconnecter</a>
+            <form method="POST" action="<?= e(url('deconnexion')) ?>">
+                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                <button type="submit" class="profil-bouton">Se déconnecter</button>
+            </form>
         </div>
         <div class="profil-action-link update">
             <div>
