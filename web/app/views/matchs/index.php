@@ -59,7 +59,7 @@
             <p class="sport-auth-alert sport-auth-alert--error" role="alert"><?= e($erreurSimulation) ?></p>
         <?php endif; ?>
         <?php if (count($listDesEquipe) < 2): ?>
-            <p class="match-empty">Il faut au moins 2 de vos équipes (avec au moins 7 joueurs chacune) pour simuler un match.</p>
+            <p class="match-empty">Il faut au moins 2 de vos équipes (avec au moins 7 joueurs dont 1 gardien chacune) pour simuler un match.</p>
         <?php endif; ?>
         <form action="" method="POST" class="match-form">
             <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">

@@ -31,10 +31,12 @@ class MatchController
         $matchSimulature = null;
         $erreurSimulation = null;
 
-        // on récupère uniquement les équipes du coach connecté avec 7 joueurs ou plus
+        // on récupère uniquement les équipes du coach connecté avec 7 joueurs minimum dont 1 gardien
         $listDesEquipe = array_values(array_filter(
             Equipe::all($coachId),
-            static fn(array $equipe): bool => (int) ($equipe['nb_joueurs'] ?? 0) >= 7
+            static fn(array $equipe): bool =>
+                (int) ($equipe['nb_joueurs'] ?? 0) >= 7
+                && (int) ($equipe['nb_gardiens'] ?? 0) >= 1
         ));
         $equipesAutorisees = [];
         foreach ($listDesEquipe as $equipe) {
@@ -50,7 +52,7 @@ class MatchController
                 $erreurSimulation = 'La session du formulaire a expiré. Veuillez réessayer.';
             } elseif (!isset($equipesAutorisees[$idDomicile], $equipesAutorisees[$idExterieur])) {
                 http_response_code(400);
-                $erreurSimulation = 'Veuillez sélectionner deux de vos équipes valides (au moins 7 joueurs chacune).';
+                $erreurSimulation = 'Veuillez sélectionner deux de vos équipes valides (au moins 7 joueurs dont 1 gardien chacune).';
             } elseif ($idDomicile === $idExterieur) {
                 http_response_code(400);
                 $erreurSimulation = 'Veuillez choisir deux équipes différentes.';

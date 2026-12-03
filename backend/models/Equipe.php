@@ -5,11 +5,18 @@ class Equipe
     /** Récupère toutes les équipes (ou uniquement celles d'un coach), avec leur nombre de joueurs. */
     public static function all(?int $coachId = null): array
     {
-        $sql = 'SELECT e.*, e.id_equipe AS id, e.nom_equipe AS nom, c.nom AS coach_nom,
+        $sql = "SELECT e.*, e.id_equipe AS id, e.nom_equipe AS nom, c.nom AS coach_nom,
                        (SELECT COUNT(DISTINCT a.id_joueur) FROM affectation a
-                        WHERE a.id_equipe = e.id_equipe AND a.date_fin IS NULL) AS nb_joueurs
+                        WHERE a.id_equipe = e.id_equipe 
+                        AND a.date_fin IS NULL) AS nb_joueurs,
+                       (SELECT COUNT(DISTINCT a.id_joueur) FROM affectation a
+                        JOIN joueur j ON j.id_joueur = a.id_joueur
+                        JOIN poste p ON p.id_post = j.id_post
+                        WHERE a.id_equipe = e.id_equipe 
+                        AND a.date_fin IS NULL 
+                        AND p.nom_post = 'Gardien') AS nb_gardiens
                 FROM equipe e
-                LEFT JOIN coach c ON c.id_coach = e.id_coach';
+                LEFT JOIN coach c ON c.id_coach = e.id_coach";
 
         if ($coachId !== null) {
             $st = Database::pdo()->prepare($sql . ' WHERE e.id_coach = ? ORDER BY e.nom_equipe');
