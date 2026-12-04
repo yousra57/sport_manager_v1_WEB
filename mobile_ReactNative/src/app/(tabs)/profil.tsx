@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -11,6 +12,8 @@ const coach = {
 };
 
 export default function ProfilScreen() {
+  const router = useRouter();
+
   return (
     <SafeAreaView style={styles.ecran}>
       <ScrollView contentContainerStyle={styles.contenu}>
@@ -54,8 +57,12 @@ export default function ProfilScreen() {
           </View>
         </View>
 
-        {/* Bouton de déconnexion (interface uniquement) */}
-        <TouchableOpacity style={styles.boutonDeconnexion} activeOpacity={0.8}>
+        {/* Bouton de déconnexion (renvoie vers la page connexion) */}
+        <TouchableOpacity
+          style={styles.boutonDeconnexion}
+          activeOpacity={0.8}
+          onPress={() => router.replace("/connexion")}
+        >
           <Text style={styles.boutonDeconnexionTexte}>Se déconnecter</Text>
         </TouchableOpacity>
       </ScrollView>
