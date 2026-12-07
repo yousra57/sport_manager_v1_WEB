@@ -62,7 +62,7 @@ export default function ConnexionScreen() {
     setSending(true);
     try {
       await connecterCoach(identifiant, motDePasse);
-      router.replace("/(tabs)");
+      router.replace("/(tabs)/accueil");
     } catch (e) {
       setErreurApi(
         e instanceof Error
@@ -163,7 +163,7 @@ export default function ConnexionScreen() {
           {/* Lien vers l'inscription */}
           <View style={styles.pied}>
             <Text style={styles.piedTexte}>Pas encore de compte ? </Text>
-            <Link href="/inscription" style={styles.lien}>
+            <Link href="/auth/inscription" style={styles.lien}>
               S'inscrire
             </Link>
           </View>

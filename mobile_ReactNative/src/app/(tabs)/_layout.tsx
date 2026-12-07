@@ -15,9 +15,9 @@ export default function TabsLayout() {
         },
       }}
     >
-      {/* Onglet Accueil -> fichier index.tsx */}
+      {/* Onglet Accueil -> fichier accueil.tsx */}
       <Tabs.Screen
-        name="index"
+        name="accueil"
         options={{
           title: "Accueil",
           tabBarIcon: ({ color, size }) => (

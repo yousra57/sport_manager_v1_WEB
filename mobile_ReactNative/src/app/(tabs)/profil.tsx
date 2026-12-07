@@ -61,7 +61,7 @@ export default function ProfilScreen() {
         <TouchableOpacity
           style={styles.boutonDeconnexion}
           activeOpacity={0.8}
-          onPress={() => router.replace("/connexion")}
+          onPress={() => router.replace("/auth/connexion")}
         >
           <Text style={styles.boutonDeconnexionTexte}>Se déconnecter</Text>
         </TouchableOpacity>

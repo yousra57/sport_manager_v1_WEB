@@ -99,7 +99,7 @@ export default function InscriptionScreen() {
     setSending(true);
     try {
       await inscrireCoach(nom, identifiant, motDePasse);
-      router.replace("/(tabs)");
+      router.replace("/(tabs)/accueil");
     } catch (e) {
       setErreurApi(
         e instanceof Error
@@ -250,7 +250,7 @@ export default function InscriptionScreen() {
           {/* Lien vers la connexion */}
           <View style={styles.pied}>
             <Text style={styles.piedTexte}>Déjà un compte ? </Text>
-            <Link href="/connexion" style={styles.lien}>
+            <Link href="/auth/connexion" style={styles.lien}>
               Se connecter
             </Link>
           </View>
