@@ -30,6 +30,26 @@ final class AuthCoach
         });
     }
 
+    public static function inscrire(string $nom, string $identifiant, string $motDePasse): ?array
+    {
+        $pdo = Database::pdo();
+        $hash = password_hash($motDePasse, PASSWORD_DEFAULT);
+
+        try {
+            $requete = $pdo->prepare(
+                'INSERT INTO coach (nom, identifiant, mot_de_passe_hash) VALUES (?, ?, ?)'
+            );
+            $requete->execute([$nom, $identifiant, $hash]);
+        } catch (PDOException $erreur) {
+            if ((int) ($erreur->errorInfo[1] ?? 0) === 1062) {
+                return null;
+            }
+            throw $erreur;
+        }
+
+        return self::connecter($identifiant, $motDePasse);
+    }
+
     public static function connecter(string $identifiant, string $motDePasse): ?array
     {
         $pdo = Database::pdo();
