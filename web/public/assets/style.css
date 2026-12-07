@@ -641,13 +641,22 @@ a.match-back-button {text-decoration: none;}
     padding: 10px 15px;
     border: 0;
     border-radius: 8px;
-    background-color: rgb(18, 60, 177);
+    background-color: rgb(45, 43, 174);
     color: white;
     font-weight: 700;
     font-size: .93rem;  /* taille du texte "Joueur"*/
     cursor: pointer;
     margin-left: 700px;
 }
+
+.supprimer {
+  background: none;
+  border: 0;
+  color: rgb(251, 59, 0);
+  cursor: pointer;
+  padding: 8px;
+}
+
 
 @media (max-width: 600px) {
     .dashboard-resume { grid-template-columns: 1fr; }

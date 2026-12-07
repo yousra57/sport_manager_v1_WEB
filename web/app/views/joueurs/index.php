@@ -11,7 +11,7 @@
     <div class="entete">
         <h1>Joueurs</h1>
         <button type="submit" class="crud-ajout">
-            <i class="fa-solid fa-user-plus"></i>
+            <i class="fa-solid fa-circle-user"></i>
             Joueur
         </button>
     </div>
@@ -57,6 +57,14 @@
                             <?= $joueur['est_blesse'] 
                                 ? '<span class="tag rouge">Blessé</span>' 
                                 : '<span class="tag vert">Apte</span>' ?>
+                        </td>
+                        <td>
+                        <form action="/joueurs/supprimer.php" method="POST" class="form-supprimer">
+                            <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
+                            <button type="submit" class="supprimer" aria-label="Supprimer le joueur">
+                            <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </form>
                         </td>
                     </tr>
                 <?php endforeach; ?>

@@ -6,12 +6,12 @@
     <section class="profil-entete">
         <p class="discrep">Espace personnel</p>
         <h1>Mon profil</h1>
-        <p class="chapo">Consultez vos informations de compte.</p>
+        <p class="chapo">Consultez vos informations de compte</p>
     </section>
     <section class="profil-section">
         <div class="profil-titer-descrip">
             <div>
-                <h2 class="profil-infos-titre">Informations personnelles</h2>
+                <h2 class="profil-infos-titre">Informations personnelles 📋</h2>
                 <p class="profil-infos-description">Les informations du compte connecté apparaîtront ici.</p>
             </div>
             <span class="profil-badge">
@@ -31,7 +31,7 @@
         </dl>
     </section>
     <section class="profil-section">
-        <h2 class="profil-stats-titre">Résumé du club</h2>
+        <h2 class="profil-stats-titre">Résumé du club ⚽</h2>
         <p class="profil-stats-description">Effectifs enregistrés dans Sport Manager.</p>
         <dl class="profil-stats">
             <div>

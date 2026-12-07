@@ -48,6 +48,14 @@
                     <td class="num">
                         <?php echo (int) $equipe['nb_joueurs']; ?>
                     </td>
+                    <td>
+                        <form action="/joueurs/supprimer.php" method="POST" class="form-supprimer">
+                            <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
+                            <button type="submit" class="supprimer" aria-label="Supprimer le joueur">
+                            <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </td>
                 </tr>
             <?php endforeach; ?>
 
