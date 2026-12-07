@@ -1,6 +1,10 @@
+import { connecterCoach } from "@/data/auth";
 import { Link, useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,61 +14,161 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+function validerIdentifiant(valeur: string): string | null {
+  if (valeur.trim() === "") {
+    return "L'identifiant est requis.";
+  }
+  if (valeur.trim().length > 50) {
+    return "L'identifiant est trop long.";
+  }
+  return null;
+}
+
+function validerMotDePasse(valeur: string): string | null {
+  if (valeur === "") {
+    return "Le mot de passe est requis.";
+  }
+  if (valeur.length > 72) {
+    return "Le mot de passe est trop long.";
+  }
+  return null;
+}
+
 export default function ConnexionScreen() {
   const router = useRouter();
+  const champMotDePasseRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const [identifiant, setIdentifiant] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [erreurApi, setErreurApi] = useState<string | null>(null);
+
+  const erreurIdentifiant = validerIdentifiant(identifiant);
+  const erreurMotDePasse = validerMotDePasse(motDePasse);
+
+  async function submit() {
+    if (sending) {
+      return;
+    }
+
+    setSubmitted(true);
+    setErreurApi(null);
+
+    if (erreurIdentifiant || erreurMotDePasse) {
+      return;
+    }
+
+    setSending(true);
+    try {
+      await connecterCoach(identifiant, motDePasse);
+      router.replace("/(tabs)");
+    } catch (e) {
+      setErreurApi(
+        e instanceof Error
+          ? e.message
+          : "La connexion a échoué, réessayez."
+      );
+    } finally {
+      setSending(false);
+    }
+  }
 
   return (
     <SafeAreaView style={styles.ecran}>
-      <ScrollView
-        contentContainerStyle={styles.contenu}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        {/* Titre centré */}
-        <View style={styles.entete}>
-          <Text style={styles.marque}>Sport Manager</Text>
-          <Text style={styles.titre}>Connexion</Text>
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.contenu}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Titre centré */}
+          <View style={styles.entete}>
+            <Text style={styles.marque}>Sport Manager</Text>
+            <Text style={styles.titre}>Connexion</Text>
+          </View>
 
-        {/* Champs de saisie */}
-        <View style={styles.formulaire}>
-          <TextInput
-            style={styles.champ}
-            placeholder="Identifiant"
-            placeholderTextColor="#8a9690"
-            value={identifiant}
-            onChangeText={setIdentifiant}
-            autoCapitalize="none"
-          />
+          {/* Champs de saisie */}
+          <View style={styles.formulaire}>
+            <View style={styles.groupeChamp}>
+              <TextInput
+                style={[
+                  styles.champ,
+                  submitted && erreurIdentifiant && styles.champErreur,
+                ]}
+                placeholder="Identifiant"
+                placeholderTextColor="#8a9690"
+                value={identifiant}
+                onChangeText={(texte) => {
+                  setIdentifiant(texte);
+                  if (erreurApi) setErreurApi(null);
+                }}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="username"
+                returnKeyType="next"
+                onSubmitEditing={() => champMotDePasseRef.current?.focus()}
+              />
+              {submitted && erreurIdentifiant && (
+                <Text style={styles.messageErreurChamp}>{erreurIdentifiant}</Text>
+              )}
+            </View>
 
-          <TextInput
-            style={styles.champ}
-            placeholder="Mot de passe"
-            placeholderTextColor="#8a9690"
-            value={motDePasse}
-            onChangeText={setMotDePasse}
-            secureTextEntry
-          />
+            <View style={styles.groupeChamp}>
+              <TextInput
+                ref={champMotDePasseRef}
+                style={[
+                  styles.champ,
+                  submitted && erreurMotDePasse && styles.champErreur,
+                ]}
+                placeholder="Mot de passe"
+                placeholderTextColor="#8a9690"
+                value={motDePasse}
+                onChangeText={(texte) => {
+                  setMotDePasse(texte);
+                  if (erreurApi) setErreurApi(null);
+                }}
+                secureTextEntry
+                autoComplete="current-password"
+                returnKeyType="done"
+                onSubmitEditing={submit}
+              />
+              {submitted && erreurMotDePasse && (
+                <Text style={styles.messageErreurChamp}>{erreurMotDePasse}</Text>
+              )}
+            </View>
 
-          <TouchableOpacity
-            style={styles.bouton}
-            activeOpacity={0.8}
-            onPress={() => router.replace("/(tabs)")}
-          >
-            <Text style={styles.boutonTexte}>Se connecter</Text>
-          </TouchableOpacity>
-        </View>
+            {erreurApi && (
+              <View style={styles.boiteErreur}>
+                <Text style={styles.texteErreurApi}>{erreurApi}</Text>
+              </View>
+            )}
 
-        {/* Lien vers l'inscription */}
-        <View style={styles.pied}>
-          <Text style={styles.piedTexte}>Pas encore de compte ? </Text>
-          <Link href="/inscription" style={styles.lien}>
-            S'inscrire
-          </Link>
-        </View>
-      </ScrollView>
+            <TouchableOpacity
+              style={[styles.bouton, sending && styles.boutonEnvoi]}
+              activeOpacity={0.8}
+              disabled={sending}
+              onPress={submit}
+            >
+              {sending ? (
+                <ActivityIndicator color="#ffffff" />
+              ) : (
+                <Text style={styles.boutonTexte}>Se connecter</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {/* Lien vers l'inscription */}
+          <View style={styles.pied}>
+            <Text style={styles.piedTexte}>Pas encore de compte ? </Text>
+            <Link href="/inscription" style={styles.lien}>
+              S'inscrire
+            </Link>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -73,6 +177,9 @@ const styles = StyleSheet.create({
   ecran: {
     flex: 1,
     backgroundColor: "#f4f7f5",
+  },
+  flex: {
+    flex: 1,
   },
   contenu: {
     flexGrow: 1,
@@ -99,6 +206,9 @@ const styles = StyleSheet.create({
   formulaire: {
     gap: 12,
   },
+  groupeChamp: {
+    gap: 4,
+  },
   champ: {
     backgroundColor: "#ffffff",
     borderWidth: 1,
@@ -109,12 +219,33 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#14251d",
   },
+  champErreur: {
+    borderColor: "#b42318",
+  },
+  messageErreurChamp: {
+    fontSize: 13,
+    color: "#b42318",
+    paddingHorizontal: 4,
+  },
+  boiteErreur: {
+    backgroundColor: "#fceaea",
+    borderRadius: 12,
+    padding: 12,
+  },
+  texteErreurApi: {
+    fontSize: 14,
+    color: "#b42318",
+    textAlign: "center",
+  },
   bouton: {
     backgroundColor: "#08794b",
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: "center",
     marginTop: 6,
+  },
+  boutonEnvoi: {
+    opacity: 0.75,
   },
   boutonTexte: {
     color: "#ffffff",
