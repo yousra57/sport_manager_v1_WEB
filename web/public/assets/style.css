@@ -646,7 +646,6 @@ a.match-back-button {text-decoration: none;}
     font-weight: 700; /*gras*/
     font-size: .93rem;  /* taille du texte "Joueur"*/
     cursor: pointer;
-    margin-left: 700px;
 }
 
 .supprimer {
@@ -664,6 +663,22 @@ a.match-back-button {text-decoration: none;}
   cursor: pointer;
   padding: 8px;
 }
+
+th.action, td.action {
+    width: 1%;           /* colonne aussi étroite que possible */
+    text-align: center;
+}
+
+
+/* -------------- CRUD : Formulaire d'ajout ------------ */
+/* ------- FORMULAIRE JOUEUR ------- */
+a.crud-ajout { text-decoration: none; }
+.joueur-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 640px; margin-top: 20px; }
+.joueur-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.joueur-form input, .joueur-form select { padding: 10px 12px; border: 1px solid var(--trait); border-radius: 8px; font: inherit; }
+.joueur-form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+.joueur-form-actions .crud-ajout { margin-left: 0; }
+
 
 
 @media (max-width: 600px) {

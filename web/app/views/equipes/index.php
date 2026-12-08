@@ -50,7 +50,7 @@
                     </td>
                     <td>
                         <form action="/joueurs/supprimer.php" method="POST" class="form-supprimer">
-                            <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
+                            <input type="hidden" name="id" value="<?= (int) $equipe['id'] ?>">
                             <button type="submit" class="supprimer" aria-label="Supprimer le joueur">
                             <i class="fa-solid fa-trash-can"></i>
                             </button>

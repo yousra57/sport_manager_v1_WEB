@@ -41,6 +41,12 @@ class Joueur
         return $st->fetch() ?: null;
     }
 
+    // Recup 
+    public static function postes(): array
+    {
+        return Database::pdo()->query('SELECT id_post, nom_post FROM poste ORDER BY id_post')->fetchAll();
+    }
+
     // Recupere le nomber des joueur blesse
     public static function countInjured(): int{
         $sql = 'SELECT COUNT(DISTINCT id_joueur) FROM blessure WHERE date_fin IS NULL';

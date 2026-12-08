@@ -24,4 +24,20 @@ class JoueurController
             'equipe' => $joueur['equipe_id'] !== null ? Equipe::find((int) $joueur['equipe_id']) : null,
         ]);
     }
+// ---- Fonction pour le formulaire CRUD des joueurs -----
+    public function formulaire(?int $id): void
+    {
+        $joueur = $id ? Joueur::find($id) : null;
+        if ($_GET['p'] === 'joueur_modifier' && !$joueur) {
+            notFound("Ce joueur n'existe pas.");
+            return;
+        }
+
+        render('joueurs/formulaire-crud', [
+            'titre' => $joueur ? 'Modifier le joueur' : 'Ajouter un joueur',
+            'joueur' => $joueur,
+            'postes' => Joueur::postes(),
+            'equipes' => Equipe::all(),
+        ]);
+    }
 }

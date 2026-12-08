@@ -31,6 +31,12 @@ switch ($page) {
     case 'equipe':
         (new EquipeController())->show($id);
         break;
+    case 'joueur_ajouter':
+        (new JoueurController())->formulaire(null);
+        break;
+    case 'joueur_modifier':
+        (new JoueurController())->formulaire($id);
+        break;
     case 'joueurs':
         (new JoueurController())->index();
         break;

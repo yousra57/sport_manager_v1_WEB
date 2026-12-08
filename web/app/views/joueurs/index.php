@@ -10,10 +10,10 @@
     <body>
     <div class="entete">
         <h1>Joueurs</h1>
-        <button type="submit" class="crud-ajout">
-            <i class="fa-solid fa-circle-user"></i>
-            Joueur
-        </button>
+    <!-- Bouton d'ajout d'un joueur : redirige vers le formulaire d'ajout -->
+        <a href="<?= url('joueur_ajouter') ?>" class="crud-ajout">
+            <i class="fa-solid fa-circle-user"></i> Joueur
+        </a>
     </div>
         <table>
             <thead>
@@ -24,6 +24,8 @@
                     <th>Poste</th>
                     <th class="num">Âge</th>
                     <th>État</th>
+                    <th class="action"><span class="sr-only">Modifier</span></th>
+                    <th class="action"><span class="sr-only">Supprimer</span></th>
                 </tr>
             </thead>
 
@@ -58,21 +60,20 @@
                                 ? '<span class="tag rouge">Blessé</span>' 
                                 : '<span class="tag vert">Apte</span>' ?>
                         </td>
-                        <td>
-             <!---------- CRUD : Button de modification du joueur -------------------->
-                        <form action="/joueurs/modifier.php" method="GET" class="form-modifier">
-                            <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
-                            <button type="submit" class="modifier" aria-label="Modifier le joueur">
+                        <!-- CRUD : bouton de modification du joueur -->
+                        <td class="action">
+                            <a href="<?= url('joueur_modifier', ['id' => $joueur['id']]) ?>" class="modifier" aria-label="Modifier le joueur">
                                 <i class="fa-solid fa-pen"></i>
-                            </button>
-                        </form>
-                <!---------- CRUD : Button de suppression du joueur -------------------->
-                        <form action="/joueurs/supprimer.php" method="POST" class="form-supprimer">
-                            <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
-                            <button type="submit" class="supprimer" aria-label="Supprimer le joueur">
-                            <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </form>
+                            </a>
+                        </td>
+                        <!-- CRUD : bouton de suppression du joueur -->
+                        <td class="action">
+                            <form action="/joueurs/supprimer.php" method="POST">
+                                <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
+                                <button type="submit" class="supprimer" aria-label="Supprimer le joueur">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 <?php endforeach; ?>
