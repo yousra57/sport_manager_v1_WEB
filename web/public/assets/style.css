@@ -643,7 +643,7 @@ a.match-back-button {text-decoration: none;}
     border-radius: 8px;
     background-color: rgb(45, 43, 174);
     color: white;
-    font-weight: 700;
+    font-weight: 700; /*gras*/
     font-size: .93rem;  /* taille du texte "Joueur"*/
     cursor: pointer;
     margin-left: 700px;
@@ -653,6 +653,14 @@ a.match-back-button {text-decoration: none;}
   background: none;
   border: 0;
   color: rgb(251, 59, 0);
+  cursor: pointer;
+  padding: 8px;
+}
+
+.modifier{
+  background: none;
+  border: 0;
+  color: rgb(47, 47, 47);
   cursor: pointer;
   padding: 8px;
 }

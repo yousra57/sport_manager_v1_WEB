@@ -59,6 +59,14 @@
                                 : '<span class="tag vert">Apte</span>' ?>
                         </td>
                         <td>
+             <!---------- CRUD : Button de modification du joueur -------------------->
+                        <form action="/joueurs/modifier.php" method="GET" class="form-modifier">
+                            <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
+                            <button type="submit" class="modifier" aria-label="Modifier le joueur">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </form>
+                <!---------- CRUD : Button de suppression du joueur -------------------->
                         <form action="/joueurs/supprimer.php" method="POST" class="form-supprimer">
                             <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
                             <button type="submit" class="supprimer" aria-label="Supprimer le joueur">
