@@ -1,6 +1,6 @@
 <?php
 // Variables disponibles : $titre, $contenu
-$courante = $_GET['p'] ?? 'connexion';
+$courante = $_GET['p'] ?? (coachConnecte() !== null ? 'home' : 'connexion');
 $menu = [
     'home' => ['Accueil', ['home']],
     'match' => ['Match', ['match', 'listMatch']],
