@@ -12,23 +12,37 @@
         <div class="profil-titer-descrip">
             <div>
                 <h2 class="profil-infos-titre">Informations personnelles</h2>
-                <p class="profil-infos-description">Les informations du compte connecté apparaîtront ici.</p>
+                <p class="profil-infos-description">Modifiez vos informations personnelles puis enregistrez.</p>
             </div>
             <span class="profil-badge">
                 <i class="fa-solid fa-user-tie"></i>
                 Coach
             </span>
         </div>
-        <dl class="profil-infos">
-            <div>
-                <dt>Nom</dt>
-                <dd><?= e($coach['nom'] ?? '') ?></dd>
+        <?php if (!empty($erreurProfil)): ?>
+            <p class="sport-auth-alert sport-auth-alert--error" role="alert"><?= e($erreurProfil) ?></p>
+        <?php elseif (!empty($messageSucces)): ?>
+            <p class="sport-auth-alert sport-auth-alert--success" role="status"><?= e($messageSucces) ?></p>
+        <?php endif; ?>
+        <form method="POST" action="<?= e(url('profil')) ?>" class="profil-infos-form" onsubmit="return confirm('Êtes-vous sûr de vouloir modifier vos informations ?');">
+            <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+            <div class="profil-infos">
+                <label for="profil-nom">
+                    <span>Nom</span>
+                    <input type="text" id="profil-nom" name="nom" value="<?= e($nom ?? ($coach['nom'] ?? '')) ?>" maxlength="100" required>
+                </label>
+                <label for="profil-identifiant">
+                    <span>Identifiant</span>
+                    <input type="text" id="profil-identifiant" name="identifiant" value="<?= e($identifiant ?? ($coach['identifiant'] ?? '')) ?>" maxlength="50" required>
+                </label>
             </div>
-            <div>
-                <dt>Identifiant</dt>
-                <dd><?= e($coach['identifiant'] ?? '') ?></dd>
+            <div class="profil-infos-actions">
+                <button type="submit" class="profil-bouton-principal">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Enregistrer les modifications
+                </button>
             </div>
-        </dl>
+        </form>
     </section>
     <section class="profil-section">
         <h2 class="profil-stats-titre">Résumé du club</h2>
@@ -60,13 +74,6 @@
                 <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
                 <button type="submit" class="profil-bouton">Se déconnecter</button>
             </form>
-        </div>
-        <div class="profil-action-link update">
-            <div>
-                <h3>Modifier les informations du compte</h3>
-                <p>Mettez à jour les informations personnelles de votre compte</p>
-            </div>
-            <button class="profil-bouton" type="button" disabled>Modifier</button>
         </div>
         <div class="profil-action-link restart">
             <div>

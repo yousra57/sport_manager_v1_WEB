@@ -136,6 +136,31 @@ final class AuthCoach
         return $coach;
     }
 
+    public static function mettreAJourProfil(int $coachId, string $nom, string $identifiant): ?array
+    {
+        $pdo = Database::pdo();
+
+        try {
+            $requete = $pdo->prepare(
+                'UPDATE coach SET nom = ?, identifiant = ? WHERE id_coach = ?'
+            );
+            $requete->execute([$nom, $identifiant, $coachId]);
+        } catch (PDOException $erreur) {
+            if ((int) ($erreur->errorInfo[1] ?? 0) === 1062) {
+                return null;
+            }
+            throw $erreur;
+        }
+
+        $select = $pdo->prepare(
+            'SELECT id_coach, identifiant, nom FROM coach WHERE id_coach = ?'
+        );
+        $select->execute([$coachId]);
+        $coach = $select->fetch();
+
+        return $coach ?: null;
+    }
+
     public static function deconnecter(string $jeton): void
     {
         $jetonHash = hash('sha256', $jeton);

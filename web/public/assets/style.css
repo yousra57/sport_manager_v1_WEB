@@ -404,14 +404,56 @@ figcaption { font-size: .85rem; color: var(--discret); margin-top: 6px; }
     grid-template-columns: repeat(2, 1fr);
     gap: 20px;
 }
-.profil-infos div{
+.profil-infos-form{ margin-top: 20px; }
+.profil-infos label{
     display: flex;
     flex-direction: column;
-    border-bottom: 1px solid #e3e6eb;
-    padding-bottom: 10px;
+    gap: 8px;
 }
-.profil-infos dt{ color: #6b7280; font-size: .98rem; }
-.profil-infos dd{ margin: 6px 0 0; font-size: 1.15rem; font-weight: 500; }
+.profil-infos label span{ color: #6b7280; font-size: .98rem; font-weight: 500; }
+.profil-infos input{
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #d5dce2;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 1.05rem;
+    color: #14251d;
+    background: #fff;
+}
+.profil-infos input:focus{
+    outline: 2px solid rgba(8, 121, 75, .25);
+    border-color: #08794b;
+}
+.profil-infos-actions{
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+.profil-bouton-principal{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #08794b;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.profil-bouton-principal:hover,
+.profil-bouton-principal:focus-visible{
+    background: #06643e;
+    box-shadow: 0 5px 12px rgba(8, 121, 75, .22);
+    transform: translateY(-1px);
+}
+.profil-section .sport-auth-alert{ margin-top: 16px; margin-bottom: 0; }
+.profil-section .sport-auth-alert--error{ background: #fde9e9; border-color: #f5b5b5; color: #991b1b; }
+.profil-section .sport-auth-alert--success{ background: #e8f7ee; border-color: #a7dfc0; color: #166534; }
 .profil-stats div{
     padding: 15px 0;
     border-bottom: 1px solid #e3e6eb;
