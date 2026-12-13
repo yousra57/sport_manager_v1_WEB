@@ -43,7 +43,12 @@
                                     <td><input type="checkbox" name="matchs[]" value="<?= e($match['id_match']) ?>" aria-label="Sélectionner le match <?= e($match['equipe_domicile']) ?> contre <?= e($match['equipe_exterieure']) ?>"></td>
                                     <td><?= e($match['equipe_domicile']) ?></td>
                                     <td class="match-score-cell"><?= e($match['score_dom']) ?> - <?= e($match['score_ext']) ?></td>
-                                    <td><?= e($match['equipe_exterieure']) ?></td>
+                                    <td>
+                                        <?= e($match['equipe_exterieure']) ?>
+                                        <?php if (!empty($match['coach_exterieur']) && (int) ($match['ext_coach_id'] ?? 0) !== (int) ($match['dom_coach_id'] ?? 0)): ?>
+                                            <small class="match-coach-tag">(<?= e($match['coach_exterieur']) ?>)</small>
+                                        <?php endif; ?>
+                                    </td>
                                     <td><?= e($match['date_match']) ?></td>
                                     <td>
                                         <?php if ($match['score_dom'] > $match['score_ext']): ?>

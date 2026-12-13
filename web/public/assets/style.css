@@ -479,6 +479,8 @@ figcaption { font-size: .85rem; color: var(--discret); margin-top: 6px; }
 .match-panel{ border: 1px solid #e5ece7; border-radius: 16px; background-color: white; padding: 20px; padding-bottom: 25px; }
 
 .simulator-panel{ background-color: #e1f9ed; }
+.simulator-panel--inter{ background-color: #e6f2ff; border-color: #cde0f5; }
+.match-panel .sport-auth-alert--error{ background: #fde9e9; border-color: #f5b5b5; color: #991b1b; }
 
 .match-panel-head{
     display: flex;
@@ -488,6 +490,7 @@ figcaption { font-size: .85rem; color: var(--discret); margin-top: 6px; }
 }
 .match-panel-icon{ font-size: 25px; color: #176443;
 }
+.match-panel-icon.inter{ font-size: 25px; color: #14375f; }
 .match-panel-icon.history{ font-size: 25px; color: #adc50e; }
 .match-panel-head h2{ margin: 0; color: #142b45; font-size: 1.35rem; font-weight: 700; }
 .match-panel-head p{ margin: 0; font-size: .93rem; color: #65736b; }
@@ -546,6 +549,14 @@ figcaption { font-size: .85rem; color: var(--discret); margin-top: 6px; }
     box-shadow: 0 5px 12px rgba(8, 121, 75, .22);
     transform: translateY(-2px);
 }
+.match-submit:disabled { opacity: .55; cursor: not-allowed; }
+.simulator-panel--inter .match-submit { background-color: #14375f; }
+.simulator-panel--inter .match-submit:hover:not(:disabled),
+.simulator-panel--inter .match-submit:focus-visible {
+    background-color: #0d2949;
+    box-shadow: 0 5px 12px rgba(20, 55, 95, .24);
+}
+.match-coach-tag { font-size: .8rem; font-weight: 500; color: #65736b; margin-left: 4px; }
 
 .match-panel-head-button{ margin-left: auto; background: #14375f; border-radius: 8px; padding: 10px 15px; color: white; }
 .match-panel-head-button a{ text-decoration: none; color: white; font-weight: 600; font-size: 1rem;}

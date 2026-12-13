@@ -2,10 +2,7 @@
 // Requêtes SQL sur les équipes
 class Equipe
 {
-    /** Récupère toutes les équipes (ou uniquement celles d'un coach), avec leur nombre de joueurs. */
-    public static function all(?int $coachId = null): array
-    {
-        $sql = "SELECT e.*, e.id_equipe AS id, e.nom_equipe AS nom, c.nom AS coach_nom,
+    private const BASE_SELECT = "SELECT e.*, e.id_equipe AS id, e.nom_equipe AS nom, c.nom AS coach_nom,
                        (SELECT COUNT(DISTINCT a.id_joueur) FROM affectation a
                         WHERE a.id_equipe = e.id_equipe 
                         AND a.date_fin IS NULL) AS nb_joueurs,
@@ -14,18 +11,64 @@ class Equipe
                         JOIN poste p ON p.id_post = j.id_post
                         WHERE a.id_equipe = e.id_equipe 
                         AND a.date_fin IS NULL 
-                        AND p.nom_post = 'Gardien') AS nb_gardiens
+                        AND p.nom_post = 'Gardien') AS nb_gardiens,
+                       (SELECT COUNT(DISTINCT a.id_joueur) FROM affectation a
+                        WHERE a.id_equipe = e.id_equipe 
+                        AND a.date_fin IS NULL
+                        AND NOT EXISTS (
+                            SELECT 1 FROM blessure b
+                            WHERE b.id_joueur = a.id_joueur AND b.date_fin IS NULL
+                        )) AS nb_joueurs_valides,
+                       (SELECT COUNT(DISTINCT a.id_joueur) FROM affectation a
+                        JOIN joueur j ON j.id_joueur = a.id_joueur
+                        JOIN poste p ON p.id_post = j.id_post
+                        WHERE a.id_equipe = e.id_equipe 
+                        AND a.date_fin IS NULL 
+                        AND p.nom_post = 'Gardien'
+                        AND NOT EXISTS (
+                            SELECT 1 FROM blessure b
+                            WHERE b.id_joueur = a.id_joueur AND b.date_fin IS NULL
+                        )) AS nb_gardiens_valides
                 FROM equipe e
                 LEFT JOIN coach c ON c.id_coach = e.id_coach";
 
+    /** Récupère toutes les équipes (ou uniquement celles d'un coach), avec leur nombre de joueurs. */
+    public static function all(?int $coachId = null): array
+    {
         if ($coachId !== null) {
-            $st = Database::pdo()->prepare($sql . ' WHERE e.id_coach = ? ORDER BY e.nom_equipe');
+            $st = Database::pdo()->prepare(self::BASE_SELECT . ' WHERE e.id_coach = ? ORDER BY e.nom_equipe');
             $st->execute([$coachId]);
 
             return $st->fetchAll();
         }
 
-        return Database::pdo()->query($sql . ' ORDER BY e.nom_equipe')->fetchAll();
+        return Database::pdo()->query(self::BASE_SELECT . ' ORDER BY e.nom_equipe')->fetchAll();
+    }
+
+    /** Récupère les équipes d'un coach avec assez de joueurs non blessés (et au moins un gardien non blessé). */
+    public static function eligiblesPourCoach(int $coachId, int $minJoueurs = 7, int $minGardiens = 1): array
+    {
+        $sql = 'SELECT * FROM (' . self::BASE_SELECT . ' WHERE e.id_coach = ?) eq
+                WHERE eq.nb_joueurs_valides >= ? AND eq.nb_gardiens_valides >= ?
+                ORDER BY eq.nom_equipe';
+
+        $st = Database::pdo()->prepare($sql);
+        $st->execute([$coachId, $minJoueurs, $minGardiens]);
+
+        return $st->fetchAll();
+    }
+
+    /** Récupère les équipes des autres coachs avec assez de joueurs non blessés (et au moins un gardien non blessé). */
+    public static function autresCoachsEligibles(int $coachId, int $minJoueurs = 7, int $minGardiens = 1): array
+    {
+        $sql = 'SELECT * FROM (' . self::BASE_SELECT . ' WHERE e.id_coach <> ?) eq
+                WHERE eq.nb_joueurs_valides >= ? AND eq.nb_gardiens_valides >= ?
+                ORDER BY eq.coach_nom, eq.nom_equipe';
+
+        $st = Database::pdo()->prepare($sql);
+        $st->execute([$coachId, $minJoueurs, $minGardiens]);
+
+        return $st->fetchAll();
     }
 
     // fonction pour récupérer une équipe précise (optionnellement restreinte à un coach)
