@@ -70,13 +70,6 @@
         </div>
         <div class="profil-action-link restart">
             <div>
-                <h3>Réinitialiser mon compte</h3>
-                <p>Supprimez les données du compte pour repartir de zéro et recommencer une nouvelle partie.</p>
-            </div>
-            <button class="profil-bouton" type="button" disabled>Réinitialiser</button>
-        </div>
-        <div class="profil-action-link restart">
-            <div>
                 <h3>Réinitialiser les matchs</h3>
                 <p>Supprimez les données des matchs pour repartir de zéro et recommencer une nouvelle list.</p>
             </div>
