@@ -161,6 +161,89 @@ final class AuthCoach
         return $coach ?: null;
     }
 
+    public static function supprimerCompte(int $coachId): void
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+
+        try {
+            // Récupère les équipes appartenant au coach
+            $stEquipes = $pdo->prepare('SELECT id_equipe FROM equipe WHERE id_coach = ?');
+            $stEquipes->execute([$coachId]);
+            $equipeIds = array_map('intval', $stEquipes->fetchAll(PDO::FETCH_COLUMN));
+
+            // Récupère les joueurs rattachés uniquement aux équipes de ce coach
+            $stJoueurs = $pdo->prepare(
+                'SELECT DISTINCT a.id_joueur
+                 FROM affectation a
+                 JOIN equipe e ON e.id_equipe = a.id_equipe
+                 WHERE e.id_coach = ?
+                   AND NOT EXISTS (
+                       SELECT 1 FROM affectation a2
+                       JOIN equipe e2 ON e2.id_equipe = a2.id_equipe
+                       WHERE a2.id_joueur = a.id_joueur AND e2.id_coach <> ?
+                   )'
+            );
+            $stJoueurs->execute([$coachId, $coachId]);
+            $joueurIds = array_map('intval', $stJoueurs->fetchAll(PDO::FETCH_COLUMN));
+
+            if ($equipeIds !== []) {
+                $placeholdersEq = implode(',', array_fill(0, count($equipeIds), '?'));
+                $paramsMatchs = [...$equipeIds, ...$equipeIds];
+
+                $stmt = $pdo->prepare(
+                    "DELETE p FROM participer p
+                     JOIN matchs m ON m.id_match = p.id_match
+                     WHERE m.id_equipe IN ($placeholdersEq) OR m.id_equipe_1 IN ($placeholdersEq)"
+                );
+                $stmt->execute($paramsMatchs);
+
+                $stmt = $pdo->prepare(
+                    "DELETE FROM matchs
+                     WHERE id_equipe IN ($placeholdersEq) OR id_equipe_1 IN ($placeholdersEq)"
+                );
+                $stmt->execute($paramsMatchs);
+
+                $stmt = $pdo->prepare("DELETE FROM affectation WHERE id_equipe IN ($placeholdersEq)");
+                $stmt->execute($equipeIds);
+
+                $stmt = $pdo->prepare('DELETE FROM equipe WHERE id_coach = ?');
+                $stmt->execute([$coachId]);
+            }
+
+            if ($joueurIds !== []) {
+                $placeholdersJ = implode(',', array_fill(0, count($joueurIds), '?'));
+
+                $stmt = $pdo->prepare("DELETE FROM participer WHERE id_joueur IN ($placeholdersJ)");
+                $stmt->execute($joueurIds);
+
+                $stmt = $pdo->prepare("DELETE FROM blessure WHERE id_joueur IN ($placeholdersJ)");
+                $stmt->execute($joueurIds);
+
+                $stmt = $pdo->prepare("DELETE FROM joueur WHERE id_joueur IN ($placeholdersJ)");
+                $stmt->execute($joueurIds);
+            }
+
+            $stmt = $pdo->prepare('DELETE FROM coach WHERE id_coach = ?');
+            $stmt->execute([$coachId]);
+
+            $pdo->commit();
+        } catch (Throwable $erreur) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $erreur;
+        }
+
+        // Révoque toutes les sessions actives liées à ce coach
+        StockageAuthCoach::modifier(static function (array &$etat) use ($coachId): void {
+            $etat['sessions'] = array_filter(
+                $etat['sessions'],
+                static fn (array $session): bool => (int) ($session['id_coach'] ?? 0) !== $coachId
+            );
+        });
+    }
+
     public static function deconnecter(string $jeton): void
     {
         $jetonHash = hash('sha256', $jeton);

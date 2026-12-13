@@ -26,6 +26,7 @@
         <?php endif; ?>
         <form method="POST" action="<?= e(url('profil')) ?>" class="profil-infos-form" onsubmit="return confirm('Êtes-vous sûr de vouloir modifier vos informations ?');">
             <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+            <input type="hidden" name="action" value="modifier_profil">
             <div class="profil-infos">
                 <label for="profil-nom">
                     <span>Nom</span>
@@ -91,7 +92,11 @@
                 <h3>Supprimer le compte</h3>
                 <p>Si vous supprimez votre compte, il n'y a généralement pas de retour en arrière</p>
             </div>
-            <button class="profil-bouton" type="button" disabled>Supprimer</button>
+            <form method="POST" action="<?= e(url('profil')) ?>" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer définitivement votre compte ainsi que toutes vos équipes, joueurs et matchs ? Cette action est irréversible.');">
+                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                <input type="hidden" name="action" value="supprimer_compte">
+                <button class="profil-bouton" type="submit">Supprimer</button>
+            </form>
         </div>
     </section>
 </section>

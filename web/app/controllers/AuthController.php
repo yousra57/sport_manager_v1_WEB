@@ -10,7 +10,12 @@ class AuthController
 
         $erreur = null;
         $identifiant = '';
-        $message = isset($_GET['deconnecte']) ? 'Vous avez été déconnecté.' : null;
+        $message = null;
+        if (isset($_GET['supprime'])) {
+            $message = 'Votre compte a bien été supprimé.';
+        } elseif (isset($_GET['deconnecte'])) {
+            $message = 'Vous avez été déconnecté.';
+        }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $identifiant = trim((string) ($_POST['identifiant'] ?? ''));

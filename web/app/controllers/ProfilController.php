@@ -12,25 +12,33 @@ class ProfilController
         $messageSucces = isset($_GET['maj']) ? 'Vos informations ont bien été mises à jour.' : null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $nom = trim((string) ($_POST['nom'] ?? ''));
-            $identifiant = trim((string) ($_POST['identifiant'] ?? ''));
+            $action = $_POST['action'] ?? 'modifier_profil';
 
             if (!verifierCsrf($_POST['csrf_token'] ?? null)) {
                 http_response_code(400);
                 $erreurProfil = 'La session du formulaire a expiré. Veuillez réessayer.';
-            } elseif ($nom === '' || mb_strlen($nom) > 100) {
-                http_response_code(400);
-                $erreurProfil = 'Veuillez saisir un nom valide (100 caractères maximum).';
-            } elseif ($identifiant === '' || mb_strlen($identifiant) > 50) {
-                http_response_code(400);
-                $erreurProfil = 'Veuillez saisir un identifiant valide (50 caractères maximum).';
+            } elseif ($action === 'supprimer_compte') {
+                AuthCoach::supprimerCompte($coachId);
+                fermerSessionCoach();
+                rediriger(url('connexion', ['supprime' => 1]));
             } else {
-                $coachMisAJour = AuthCoach::mettreAJourProfil($coachId, $nom, $identifiant);
-                if ($coachMisAJour === null) {
-                    http_response_code(409);
-                    $erreurProfil = 'Cet identifiant est déjà utilisé.';
+                $nom = trim((string) ($_POST['nom'] ?? ''));
+                $identifiant = trim((string) ($_POST['identifiant'] ?? ''));
+
+                if ($nom === '' || mb_strlen($nom) > 100) {
+                    http_response_code(400);
+                    $erreurProfil = 'Veuillez saisir un nom valide (100 caractères maximum).';
+                } elseif ($identifiant === '' || mb_strlen($identifiant) > 50) {
+                    http_response_code(400);
+                    $erreurProfil = 'Veuillez saisir un identifiant valide (50 caractères maximum).';
                 } else {
-                    rediriger(url('profil', ['maj' => 1]));
+                    $coachMisAJour = AuthCoach::mettreAJourProfil($coachId, $nom, $identifiant);
+                    if ($coachMisAJour === null) {
+                        http_response_code(409);
+                        $erreurProfil = 'Cet identifiant est déjà utilisé.';
+                    } else {
+                        rediriger(url('profil', ['maj' => 1]));
+                    }
                 }
             }
         }
