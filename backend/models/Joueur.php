@@ -77,4 +77,32 @@ class Joueur
         $sql = 'SELECT COUNT(*) FROM joueur';
         return (int) Database::pdo()->query($sql)->fetchColumn();
     }
+
+
+    /** ------ CRUD fonction pour le formulait d'ajout d'un joueur (et son affectation à l'équipe) => retourne son id --- */
+    public static function creer(array $d): int
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('INSERT INTO joueur (prenom, nom, age, numero, vitesse, endurance, technique, force_physique, id_post)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$d['prenom'], $d['nom'], $d['age'], $d['numero'], $d['vitesse'],
+                        $d['endurance'], $d['technique'], $d['force_physique'], $d['id_post']]);
+            $id = (int) $pdo->lastInsertId();
+
+            if ($d['id_equipe'] !== null) {
+                $pdo->prepare('INSERT INTO affectation (date_debut, id_equipe, id_joueur) VALUES (NOW(), ?, ?)')
+                    ->execute([$d['id_equipe'], $id]);
+            }
+            $pdo->commit();
+
+            return $id;
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+
 }
