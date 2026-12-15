@@ -2,7 +2,7 @@
 // Formulaire commun : ajout ($joueur vaut null) et modification.
 $modification = $joueur !== null;
 ?>
-<p class="retour"><a href="<?= url('joueurs') ?>">← Tous les joueurs</a></p>
+<p class="retour"><a href="<?= url('joueurs') ?>">← Retour</a></p>
 <h1><?= e($titre) ?></h1>
 
 <form method="POST" class="joueur-form">

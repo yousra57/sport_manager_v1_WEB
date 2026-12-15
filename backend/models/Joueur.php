@@ -86,7 +86,7 @@ class Joueur
         $pdo->beginTransaction();
         try {
             $pdo->prepare('INSERT INTO joueur (prenom, nom, age, numero, vitesse, endurance, technique, force_physique, id_post)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)') // Requêtes préparées (?) : elles protègent contre l'injection SQL
                 ->execute([$d['prenom'], $d['nom'], $d['age'], $d['numero'], $d['vitesse'],
                         $d['endurance'], $d['technique'], $d['force_physique'], $d['id_post']]);
             $id = (int) $pdo->lastInsertId();
@@ -104,5 +104,35 @@ class Joueur
         }
     }
 
+    /** CRUD : formulaire modification joueur =>  si l'équipe change, clôture l'ancienne affectation et en ouvre une nouvelle */
+    public static function modifier(int $id, array $d): void
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('UPDATE joueur SET prenom = ?, nom = ?, age = ?, numero = ?, vitesse = ?,
+                                endurance = ?, technique = ?, force_physique = ?, id_post = ?
+                        WHERE id_joueur = ?')
+                ->execute([$d['prenom'], $d['nom'], $d['age'], $d['numero'], $d['vitesse'],
+                        $d['endurance'], $d['technique'], $d['force_physique'], $d['id_post'], $id]);
 
+            $st = $pdo->prepare('SELECT id_equipe FROM affectation WHERE id_joueur = ? AND date_fin IS NULL');
+            $st->execute([$id]);
+            $actuelle = $st->fetchColumn();
+            $actuelle = $actuelle === false ? null : (int) $actuelle;
+
+            if ($actuelle !== $d['id_equipe']) {
+                $pdo->prepare('UPDATE affectation SET date_fin = NOW() WHERE id_joueur = ? AND date_fin IS NULL')
+                    ->execute([$id]);
+                if ($d['id_equipe'] !== null) {
+                    $pdo->prepare('INSERT INTO affectation (date_debut, id_equipe, id_joueur) VALUES (NOW(), ?, ?)')
+                        ->execute([$d['id_equipe'], $id]);
+                }
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
 }
