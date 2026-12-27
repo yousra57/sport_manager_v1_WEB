@@ -2,14 +2,18 @@
 class HomeController{
     public function index(): void
     {
+        $coach = exigerConnexion();
+        $coachId = (int) $coach['id_coach'];
+
         render('home',[
             'titre' => 'Acceuil',
-            'nombreEquipes' => Equipe::equipeTotal(),
-            'dernieresEquipes' => Equipe::latestEquipe(),
-            'nombreJoueurs' => Joueur::countPlayers(),
-            'nombreBlesses' => Joueur::countInjured(),
-            'derniersJoueursBlesses' => Joueur::latestInjured(),
-            'nombreMatchs' => Matchs::countMatch(),
+            'coach' => $coach,
+            'nombreEquipes' => Equipe::equipeTotal($coachId),
+            'dernieresEquipes' => Equipe::latestEquipe($coachId),
+            'nombreJoueurs' => Joueur::countPlayers($coachId),
+            'nombreBlesses' => Joueur::countInjured($coachId),
+            'derniersJoueursBlesses' => Joueur::latestInjured(3, $coachId),
+            'nombreMatchs' => Matchs::countMatch($coachId),
         ]);
     }
 }

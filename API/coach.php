@@ -44,7 +44,7 @@ function routeCoach(string $methode, string $chemin): void
 {
     $idEquipe = null;
     $methodes = match ($chemin) {
-        '/api/coach/connexion', '/api/coach/deconnexion' => ['POST'],
+        '/api/coach/connexion', '/api/coach/inscription', '/api/coach/deconnexion' => ['POST'],
         '/api/coach/moi' => ['GET'],
         '/api/coach/equipes' => ['GET', 'POST'],
         default => [],
@@ -79,6 +79,28 @@ function routeCoach(string $methode, string $chemin): void
             erreurCoach(401, 'Identifiant ou mot de passe incorrect');
         }
         reponseJson(200, ['success' => true, 'data' => $session]);
+    }
+
+    if ($chemin === '/api/coach/inscription') {
+        $entree = jsonCoach();
+        $nom = $entree['nom'] ?? null;
+        $identifiant = $entree['identifiant'] ?? null;
+        $motDePasse = $entree['mot_de_passe'] ?? null;
+        if (!is_string($nom) || trim($nom) === '' || mb_strlen(trim($nom)) > 100
+            || !is_string($identifiant) || trim($identifiant) === '' || mb_strlen(trim($identifiant)) > 50
+            || !is_string($motDePasse) || strlen($motDePasse) < 6 || strlen($motDePasse) > 72
+            || str_contains($motDePasse, "\0")) {
+            erreurCoach(400, 'Nom, identifiant et mot de passe (6 caractères minimum) requis');
+        }
+        if (!AuthCoach::compterTentative($_SERVER['REMOTE_ADDR'] ?? '')) {
+            header('Retry-After: ' . (900 - time() % 900));
+            erreurCoach(429, 'Trop de tentatives');
+        }
+        $session = AuthCoach::inscrire(trim($nom), trim($identifiant), $motDePasse);
+        if ($session === null) {
+            erreurCoach(409, 'Cet identifiant est déjà utilisé');
+        }
+        reponseJson(201, ['success' => true, 'data' => $session]);
     }
 
     $autorisation = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';

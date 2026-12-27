@@ -28,36 +28,34 @@
 
         <tbody>
 
-            <?php foreach ($equipes as $equipe):?>
-
+            <?php if ($equipes === []): ?>
                 <tr>
-                    <td>
-                        <a href="<?php echo url('equipe', ['id' => $equipe['id']]); ?>">
-                            <?php echo e($equipe['nom']); ?>
-                        </a>
-                    </td>
-
-                    <td>
-                        <?php echo e($equipe['date_creation']); ?>
-                    </td>
-
-                    <td>
-                        <?php echo e($equipe['coach_nom']); ?>
-                    </td>
-
-                    <td class="num">
-                        <?php echo (int) $equipe['nb_joueurs']; ?>
-                    </td>
-                    <td>
-                        <form action="/joueurs/supprimer.php" method="POST" class="form-supprimer">
-                            <input type="hidden" name="id" value="<?= (int) $equipe['id'] ?>">
-                            <button type="submit" class="supprimer" aria-label="Supprimer le joueur">
-                            <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </form>
-                    </td>
+                    <td colspan="4" class="vide">Aucune équipe enregistrée dans votre espace pour le moment.</td>
                 </tr>
-            <?php endforeach; ?>
+            <?php else: ?>
+                <?php foreach ($equipes as $equipe):?>
+
+                    <tr>
+                        <td>
+                            <a href="<?php echo url('equipe', ['id' => $equipe['id']]); ?>">
+                                <?php echo e($equipe['nom']); ?>
+                            </a>
+                        </td>
+
+                        <td>
+                            <?php echo e($equipe['date_creation']); ?>
+                        </td>
+
+                        <td>
+                            <?php echo e($equipe['coach_nom']); ?>
+                        </td>
+
+                        <td class="num">
+                            <?php echo (int) $equipe['nb_joueurs']; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
 
         </tbody>
     </table>
