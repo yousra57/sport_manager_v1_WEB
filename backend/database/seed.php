@@ -37,7 +37,7 @@ try {
     $equipes = [];
     foreach ([
         ['Paris FC', '#0055A4', '#EF4135'],
-        ['Lyon United', '#1E3A8A', '#F97316'],
+        ['Olympique lyonnais', '#1E3A8A', '#F97316'],
         ['Marseille City', '#00AEEF', '#FFFFFF'],
         ['Bordeaux FC', '#7F1734', '#D4AF37'],
     ] as [$nom, $couleur, $secondaire]) {

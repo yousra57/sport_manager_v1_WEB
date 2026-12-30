@@ -8,23 +8,31 @@
     </head>
 
     <body>
-    <h1>Joueurs</h1>
+    <div class="entete">
+        <h1>Joueurs</h1>
+    <!-- Bouton d'ajout d'un joueur : redirige vers le formulaire d'ajout -->
+        <a href="<?= url('joueur_ajouter') ?>" class="crud-ajout">
+            <i class="fa-solid fa-circle-user"></i> Joueur
+        </a>
+    </div>
         <table>
             <thead>
-                <tr>
+                <tr>    
                     <th class="num">N°</th>
                     <th>Nom</th>
                     <th>Équipe</th>
                     <th>Poste</th>
                     <th class="num">Âge</th>
                     <th>État</th>
+                    <th class="action"><span class="sr-only">Modifier</span></th>
+                    <th class="action"><span class="sr-only">Supprimer</span></th>
                 </tr>
             </thead>
 
             <tbody>
                 <?php if ($joueurs === []): ?>
                     <tr>
-                        <td colspan="6" class="vide">Aucun joueur dans vos équipes pour le moment.</td>
+                        <td colspan="8" class="vide">Aucun joueur dans vos équipes pour le moment.</td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($joueurs as $joueur): ?>
@@ -56,6 +64,24 @@
                                 <?= $joueur['est_blesse'] 
                                     ? '<span class="tag rouge">Blessé</span>' 
                                     : '<span class="tag vert">Apte</span>' ?>
+                            </td>
+                            <!-- CRUD : bouton de modification du joueur -->
+                            <td class="action">
+                                <a href="<?= url('joueur_modifier', ['id' => $joueur['id']]) ?>" class="modifier" aria-label="Modifier le joueur">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                            </td>
+                            <!-- CRUD : bouton de suppression du joueur -->
+                            <td class="action">
+                        <!-- onsubmit = avant l'envoi, une fenêtre demande confirmation
+                        "return confirm(...)" = renvoie true (OK) ou false (Annuler - bloque l'envoi) -->
+                                <form action="<?= url('joueur_supprimer') ?>" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce joueur ? Cette action est définitive.');">
+                                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                                    <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
+                                    <button type="submit" class="supprimer" aria-label="Supprimer le joueur">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>
