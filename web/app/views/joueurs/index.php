@@ -73,7 +73,10 @@
                             </td>
                             <!-- CRUD : bouton de suppression du joueur -->
                             <td class="action">
-                                <form action="/joueurs/supprimer.php" method="POST">
+                        <!-- onsubmit = avant l'envoi, une fenêtre demande confirmation
+                        "return confirm(...)" = renvoie true (OK) ou false (Annuler - bloque l'envoi) -->
+                                <form action="<?= url('joueur_supprimer') ?>" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce joueur ? Cette action est définitive.');">
+                                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
                                     <input type="hidden" name="id" value="<?= (int) $joueur['id'] ?>">
                                     <button type="submit" class="supprimer" aria-label="Supprimer le joueur">
                                         <i class="fa-solid fa-trash-can"></i>

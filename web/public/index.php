@@ -48,6 +48,11 @@ switch ($page) {
     case 'joueur_modifier':
         (new JoueurController())->formulaire($id);
         break;
+    // Suppression d'un joueur : formulaire de la poubelle envoie l'id qui arrivera en POST (dans le corps de la requête) et non dans l'adresse
+    // => évite ainsi qu'un simple lien ou un robot puisse supprimer un joueur en visitant une URL
+    case 'joueur_supprimer':
+        (new JoueurController())->supprimer();
+        break;
     case 'joueurs':
         (new JoueurController())->index();
         break;

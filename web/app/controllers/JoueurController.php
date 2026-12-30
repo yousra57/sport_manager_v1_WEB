@@ -28,6 +28,39 @@ class JoueurController
         ]);
     }
 
+    /** Supprime un joueur (appelée par le formulaire de la poubelle, en POST) */
+    public function supprimer(): void
+    {
+        // Id du coach connecté
+        $coachId = (int) exigerConnexion()['id_coach'];
+
+        // On refuse tout ce qui n'est pas un POST (par exemple quelqu'un qui tape l'adresse dans le navigateur)
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            rediriger(url('joueurs'));
+        }
+
+        // On vérifie le jeton de sécurité envoyé par le formulaire
+        if (!verifierCsrf($_POST['csrf_token'] ?? null)) {
+            http_response_code(400);
+            notFound('La session du formulaire a expiré. Veuillez réessayer.');
+            return;
+        }
+
+        // On lit l'id du joueur et on vérifie que c'est un entier valide
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT) ?: null;
+
+        // find() avec $coachId ne retourne le joueur que s'il appartient à ce coach
+        $joueur = $id ? Joueur::find($id, $coachId) : null;
+        if (!$joueur) {
+            notFound("Ce joueur n'existe pas.");
+            return;
+        }
+
+        // Tout est bon : on supprime, puis on retourne à la liste
+        Joueur::supprimer($id);
+        rediriger(url('joueurs'));
+    }
+
 // ---- CRUD : Fonction formulaire des joueurs = affiche le formulaire (GET) et enregistre les données (POST) -----
     public function formulaire(?int $id): void
     {

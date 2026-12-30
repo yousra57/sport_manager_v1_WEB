@@ -216,4 +216,35 @@ class Joueur
             throw $e;
         }
     }
+
+    /** DELETE : supprime un joueur et toutes les lignes qui dépendent de lui. */
+    public static function supprimer(int $id): void
+    {
+        $pdo = Database::pdo();
+
+        // Transaction : si une suppression échoue, aucune n'est faite.
+        $pdo->beginTransaction();
+        try {
+            // Les autres tables pointent vers le joueur (clés étrangères).
+            // MariaDB refuse de supprimer le joueur tant qu'elles contiennent ses lignes,
+            // donc on supprime d'abord ces lignes "enfants"...
+
+            // 1) ses participations aux matchs
+            $pdo->prepare('DELETE FROM participer WHERE id_joueur = ?')->execute([$id]);
+
+            // 2) ses blessures
+            $pdo->prepare('DELETE FROM blessure WHERE id_joueur = ?')->execute([$id]);
+
+            // 3) son historique d'équipes
+            $pdo->prepare('DELETE FROM affectation WHERE id_joueur = ?')->execute([$id]);
+
+            // 4) ... puis le joueur lui-même
+            $pdo->prepare('DELETE FROM joueur WHERE id_joueur = ?')->execute([$id]);
+
+            $pdo->commit();   // tout s'est bien passé : on valide
+        } catch (Throwable $e) {
+            $pdo->rollBack(); // une erreur : on annule tout
+            throw $e;
+        }
+    }
 }
