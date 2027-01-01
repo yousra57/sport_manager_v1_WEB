@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS equipe (
     date_creation DATE NOT NULL,
     couleur VARCHAR(7),
     couleur_secondaire VARCHAR(7),
+    actif TINYINT(1) NOT NULL DEFAULT 1,   -- 1 = équipe active, 0 = désactivée (masquée)
     id_coach INT NOT NULL,
     FOREIGN KEY (id_coach) REFERENCES coach(id_coach)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

@@ -12,6 +12,7 @@ if (!in_array($page, ['connexion', 'inscription', 'deconnexion'], true)) {
     exigerConnexion();
 }
 
+// ----- ROUTES ----------
 switch ($page) {
     case 'connexion':
         (new AuthController())->connexion();
@@ -34,12 +35,30 @@ switch ($page) {
     case 'listMatch':
         (new MatchController())->liste();
         break;
+    // ------------- EQUIPE ---------------------
     case 'equipes':
         (new EquipeController())->index();
         break;
     case 'equipe':
         (new EquipeController())->show($id);
         break;
+    // Formulaire d'ajout d'une équipe (pas d'id : l'équipe n'existe pas encore)
+    case 'equipe_ajouter':
+        (new EquipeController())->formulaire(null);
+        break;
+    // Formulaire de modification (on passe l'id de l'équipe à modifier)
+    case 'equipe_modifier':
+        (new EquipeController())->formulaire($id);
+        break;
+    // Interrupteur actif / inactif (l'id arrive en POST)
+    case 'equipe_activer':
+        (new EquipeController())->basculer();
+        break;
+    // Bouton "Retirer" d'un joueur depuis le formulaire de l'équipe (id du joueur en POST)
+    case 'equipe_retirer_joueur':
+        (new EquipeController())->retirerJoueur();
+        break;
+    // ------------------ JOUEURS -----------------------------------
     // Page du formulaire en mode AJOUT (pas d'id car le joueur n'existe pas encore)
     case 'joueur_ajouter':
         (new JoueurController())->formulaire(null);
