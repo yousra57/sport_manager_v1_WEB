@@ -130,4 +130,63 @@ class Equipe
             ->query($sql . ' ORDER BY e.date_creation DESC, e.id_equipe DESC LIMIT 3')
             ->fetchAll();
     }
+
+
+    /** INSERT : crée une équipe pour le coach connecté. Retourne son id. */
+    public static function creer(int $coachId, array $d): int
+    {
+        $pdo = Database::pdo();
+        // CURDATE() = date du jour (la date de création n'est pas saisie par l'utilisateur)
+        // actif = 1 : une nouvelle équipe est active par défaut
+        $pdo->prepare('INSERT INTO equipe (nom_equipe, date_creation, couleur, couleur_secondaire, actif, id_coach)
+                    VALUES (?, CURDATE(), ?, ?, 1, ?)')
+            ->execute([$d['nom_equipe'], $d['couleur'], $d['couleur_secondaire'], $coachId]);
+
+        return (int) $pdo->lastInsertId();
+    }
+
+    /** UPDATE : modifie le nom et les couleurs (pas la date de création). */
+    public static function modifier(int $id, int $coachId, array $d): void
+    {
+        // Le WHERE avec id_coach garantit qu'on ne modifie que l'équipe de CE coach
+        Database::pdo()
+            ->prepare('UPDATE equipe SET nom_equipe = ?, couleur = ?, couleur_secondaire = ?
+                    WHERE id_equipe = ? AND id_coach = ?')
+            ->execute([$d['nom_equipe'], $d['couleur'], $d['couleur_secondaire'], $id, $coachId]);
+    }
+
+    /** Vrai si ce coach a déjà une équipe avec ce nom ($ignorerId = l'équipe qu'on modifie). */
+    public static function nomExiste(int $coachId, string $nom, ?int $ignorerId = null): bool
+    {
+        $sql = 'SELECT COUNT(*) FROM equipe WHERE id_coach = ? AND nom_equipe = ?';
+        $params = [$coachId, $nom];
+
+        // En modification, l'équipe ne doit pas se comparer à elle-même
+        if ($ignorerId !== null) {
+            $sql .= ' AND id_equipe <> ?';
+            $params[] = $ignorerId;
+        }
+
+        $st = Database::pdo()->prepare($sql);
+        $st->execute($params);
+
+        return (int) $st->fetchColumn() > 0;
+    }
+
+    /** Active (1) ou désactive (0) une équipe. Elle n'est jamais supprimée. */
+    public static function definirActif(int $id, int $coachId, bool $actif): void
+    {
+        Database::pdo()
+            ->prepare('UPDATE equipe SET actif = ? WHERE id_equipe = ? AND id_coach = ?')
+            ->execute([$actif ? 1 : 0, $id, $coachId]);
+    }
+
+    /** Retire un joueur de l'équipe : on ferme son affectation (l'historique est conservé). */
+    public static function retirerJoueur(int $equipeId, int $joueurId): void
+    {
+        Database::pdo()
+            ->prepare('UPDATE affectation SET date_fin = NOW()
+                    WHERE id_equipe = ? AND id_joueur = ? AND date_fin IS NULL')
+            ->execute([$equipeId, $joueurId]);
+    }
 }

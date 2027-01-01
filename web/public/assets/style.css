@@ -756,6 +756,11 @@ tr.inactive td:not(.action), tr.inactive td:not(.action) a { color: #9aa1ab; }
 .switch.on::after { transform: translateX(20px); } /* la pastille glisse à droite */
 
 
+/* Message d'information sous le formulaire d'équipe ; "alerte" = en orange quand l'effectif est insuffisant */
+.form-info { max-width: 640px; margin-top: 24px; padding: 10px 14px; border-radius: 8px; background: var(--fond-doux); color: var(--discret); }
+.form-info.alerte { background: #fff5d6; color: #755d10; }
+
+
 @media (max-width: 600px) {
     .dashboard-resume { grid-template-columns: 1fr; }
     table { display: block; overflow-x: auto; white-space: nowrap; }
